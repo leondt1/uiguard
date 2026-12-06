@@ -1,0 +1,34 @@
+{
+  "targetUrl": "http://localhost:5173",
+  "baseRef": "main",
+  "routes": [
+    "/dashboard",
+    "/tasks",
+    "/settings"
+  ],
+  "sourceDir": "examples/target-app/src",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "bombadil": {
+    "enabled": true,
+    "timeLimit": "20s",
+    "shrinkTimeLimit": "30s",
+    "shrinkParallelism": 2
+  },
+  "auth": {
+    "headers": {},
+    "cookies": []
+  },
+  "models": {
+    "planner": {
+      "provider": "openai",
+      "id": "gpt-6.2-sol"
+    },
+    "vision": {
+      "provider": "openai",
+      "id": "gpt-6.2-sol"
+    }
+  }
+}

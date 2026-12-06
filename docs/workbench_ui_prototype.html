@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proof Workbench — UI 交互原型预览</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    .tint-error {
+      background-color: color-mix(in srgb, var(--error) 12%, transparent);
+      border-color: color-mix(in srgb, var(--error) 32%, transparent);
+      color: var(--error);
+    }
+    .tint-success {
+      background-color: color-mix(in srgb, var(--success) 12%, transparent);
+      border-color: color-mix(in srgb, var(--success) 32%, transparent);
+      color: var(--success);
+    }
+    .tint-warning {
+      background-color: color-mix(in srgb, var(--warning) 14%, transparent);
+      border-color: color-mix(in srgb, var(--warning) 34%, transparent);
+      color: var(--warning);
+    }
+    .tint-primary {
+      background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+      border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+      color: var(--primary);
+    }
+    .tint-muted {
+      background-color: color-mix(in srgb, var(--muted-foreground) 10%, transparent);
+      border-color: var(--border);
+      color: var(--muted-foreground);
+    }
+    .surface-subtle {
+      background-color: color-mix(in srgb, var(--foreground) 3%, var(--card));
+    }
+    .surface-hover:hover {
+      background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+    }
+    .diff-box {
+      border: 2px dashed var(--error);
+      background-color: color-mix(in srgb, var(--error) 14%, transparent);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--error) 25%, transparent);
+    }
+    .expected-box {
+      border: 2px dashed var(--primary);
+      background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+    }
+    .kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background-color: var(--secondary);
+      color: var(--muted-foreground);
+    }
+    .curtain-handle {
+      touch-action: none;
+      cursor: ew-resize;
+    }
+    .checkerboard {
+      background-image:
+        linear-gradient(45deg, color-mix(in srgb, var(--foreground) 4%, transparent) 25%, transparent 25%),
+        linear-gradient(-45deg, color-mix(in srgb, var(--foreground) 4%, transparent) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--foreground) 4%, transparent) 75%),
+        linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--foreground) 4%, transparent) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Chrome (Linear / Vercel style hairline bar) -->
+    <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--background)]/95 backdrop-blur">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Minimal geometric brand mark -->
+          <div class="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 shadow-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="font-semibold tracking-tight text-sm whitespace-nowrap">Proof Workbench</span>
+            <span class="hidden sm:inline-block text-[var(--muted-foreground)]">/</span>
+            <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] truncate">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>
+              </svg>
+              feat/header-redesign
+              <span class="opacity-60">→ main</span>
+            </span>
+            <span class="hidden md:inline-block text-xs font-mono text-[var(--muted-foreground)]">8f3a21c</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="copyAgentFeedback('all')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] surface-hover transition cursor-pointer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span class="hidden sm:inline">复制给 Coding Agent</span>
+            <span class="sm:hidden">复制诊断</span>
+          </button>
+          <button onclick="exportHtml()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>导出 PR 报告</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+
+      <!-- 10-Second Executive Proof Card -->
+      <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+        <div class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[var(--card-border)]">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span id="overall-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border tint-error">
+                <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                <span id="overall-badge-text">发现 2 项阻断问题</span>
+              </span>
+              <span class="text-xs text-[var(--muted-foreground)] font-mono">Run #run_042 · 刚刚完成</span>
+              <span class="hidden sm:inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-md border tint-muted">
+                MCP 闭环就绪
+              </span>
+            </div>
+            <p id="overall-summary" class="text-sm text-[var(--foreground)] leading-relaxed">
+              本次 PR 意图为「更新设置页按钮与顶部 Header 样式」，检测到 <strong class="font-semibold">1 处非迭代区视觉回归</strong>（<code class="font-mono text-xs px-1 py-0.5 rounded bg-[var(--secondary)]">/dashboard</code> 侧栏被遮挡）及 <strong class="font-semibold">1 个列表筛选竞态不变量违例</strong>（已自动缩减至 4 步复现）。
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs text-[var(--muted-foreground)] hidden xl:inline">快捷键</span>
+            <span class="kbd hidden xl:inline">1</span>
+            <span class="kbd hidden xl:inline">2</span>
+            <span class="kbd hidden xl:inline">3</span>
+            <span class="text-xs text-[var(--muted-foreground)] hidden xl:inline">切换视图</span>
+          </div>
+        </div>
+
+        <!-- Crisp Tabular KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[var(--card-border)] surface-subtle">
+          <div class="px-4 py-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">行为不变量 (Bombadil)</div>
+              <div class="mt-0.5 flex items-baseline gap-2">
+                <span id="kpi-invariants" class="text-base font-semibold font-mono tabular-nums">5 / 6</span>
+                <span id="kpi-invariants-tag" class="text-xs text-[var(--error)]">1 违例</span>
+              </div>
+            </div>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">142→4 步</span>
+          </div>
+
+          <div class="px-4 py-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">视觉防回归 (Intent Diff)</div>
+              <div class="mt-0.5 flex items-baseline gap-2">
+                <span id="kpi-visual" class="text-base font-semibold font-mono tabular-nums">4 / 5</span>
+                <span id="kpi-visual-tag" class="text-xs text-[var(--error)]">1 意外回归</span>
+              </div>
+            </div>
+            <span class="text-xs text-[var(--muted-foreground)]">2 预期改动</span>
+          </div>
+
+          <div class="px-4 py-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">总耗时 (本地零 Token 核)</div>
+              <div class="mt-0.5 flex items-baseline gap-2">
+                <span class="text-base font-semibold font-mono tabular-nums">26.4s</span>
+                <span class="text-xs text-[var(--success)]">91% 零 Token</span>
+              </div>
+            </div>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">并行 3x</span>
+          </div>
+
+          <div class="px-4 py-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs text-[var(--muted-foreground)]">AI 消耗 (pi-ai 账单)</div>
+              <div class="mt-0.5 flex items-baseline gap-2">
+                <span class="text-base font-semibold font-mono tabular-nums">$0.014</span>
+                <span class="text-xs font-mono text-[var(--muted-foreground)]">5.1K tok</span>
+              </div>
+            </div>
+            <span class="text-xs text-[var(--muted-foreground)]">规则纠错 1 次</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workspace View Switcher -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="inline-flex items-center p-1 rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-x-auto whitespace-nowrap max-w-full">
+          <button id="tab-visual" onclick="switchTab('visual')" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-2 cursor-pointer">
+            <span>视觉回归甄别</span>
+            <span id="tab-visual-count" class="px-1.5 py-0.5 rounded-full text-xs font-mono tabular-nums border tint-error">1</span>
+          </button>
+          <button id="tab-trace" onclick="switchTab('trace')" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-2 cursor-pointer">
+            <span>最小复现时间轴</span>
+            <span class="px-1.5 py-0.5 rounded-full text-xs font-mono tabular-nums border tint-error">4 步</span>
+          </button>
+          <button id="tab-agent" onclick="switchTab('agent')" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-2 cursor-pointer">
+            <span>Agent 轨迹与规则</span>
+            <span class="px-1.5 py-0.5 rounded-full text-xs font-mono tabular-nums border tint-muted">5 阶段</span>
+          </button>
+        </div>
+
+        <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-2">
+          <span>靶子环境：</span>
+          <code class="font-mono px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)]">http://localhost:5173</code>
+          <span class="hidden md:inline font-mono">1280×800</span>
+        </div>
+      </div>
+
+      <!-- TAB 1: INTENT-AWARE VISUAL DIFF VIEWER -->
+      <section id="panel-visual" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left Partitioned Route List -->
+        <aside class="lg:col-span-4 xl:col-span-3 rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+          <!-- Group 1: Unexpected Regressions -->
+          <div class="p-3 border-b border-[var(--card-border)]">
+            <div class="flex items-center justify-between mb-2 px-1">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[var(--error)]">意外回归区 (防回归保护)</span>
+              <span id="unexpected-count-pill" class="text-xs font-mono tabular-nums text-[var(--error)]">1</span>
+            </div>
+            <div id="list-unexpected" class="space-y-1"></div>
+          </div>
+
+          <!-- Group 2: Expected Changes (Softly collapsible feel) -->
+          <div class="p-3 border-b border-[var(--card-border)]">
+            <div class="flex items-center justify-between mb-2 px-1">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">预期改动区 (符合 PR 意图)</span>
+              <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">2</span>
+            </div>
+            <div id="list-expected" class="space-y-1"></div>
+          </div>
+
+          <!-- Group 3: Unchanged Zero-Token -->
+          <div class="p-3">
+            <button onclick="toggleUnchanged()" class="w-full flex items-center justify-between px-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+              <span class="font-medium">零差异自动放行 (0 Token)</span>
+              <span class="font-mono tabular-nums">3 路由 <span id="unchanged-arrow">▸</span></span>
+            </button>
+            <div id="list-unchanged" class="hidden mt-2 space-y-1">
+              <div class="px-2.5 py-1.5 rounded-lg text-xs font-mono text-[var(--muted-foreground)] flex items-center justify-between surface-subtle">
+                <span>/</span><span class="text-[var(--success)]">0.00%</span>
+              </div>
+              <div class="px-2.5 py-1.5 rounded-lg text-xs font-mono text-[var(--muted-foreground)] flex items-center justify-between surface-subtle">
+                <span>/projects</span><span class="text-[var(--success)]">0.00%</span>
+              </div>
+              <div class="px-2.5 py-1.5 rounded-lg text-xs font-mono text-[var(--muted-foreground)] flex items-center justify-between surface-subtle">
+                <span>/billing</span><span class="text-[var(--success)]">0.00%</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Visual Inspection Canvas & AI Diagnosis -->
+        <div class="lg:col-span-8 xl:col-span-9 space-y-4 min-w-0">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+            <!-- Canvas Toolbar -->
+            <div class="px-4 py-3 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <code id="route-title" class="text-sm font-semibold font-mono">/dashboard</code>
+                <span id="route-zone-badge" class="text-xs px-2 py-0.5 rounded-md border tint-error">非迭代防回归区</span>
+                <span id="route-diff-pct" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">差异 3.82%</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex rounded-lg border border-[var(--border)] p-0.5 bg-[var(--background)] text-xs">
+                  <button onclick="setDiffMode('curtain')" id="mode-curtain" class="diff-mode-btn px-2.5 py-1 rounded-md font-medium cursor-pointer transition">卷帘对比</button>
+                  <button onclick="setDiffMode('overlay')" id="mode-overlay" class="diff-mode-btn px-2.5 py-1 rounded-md font-medium cursor-pointer transition">红框高亮</button>
+                  <button onclick="setDiffMode('side')" id="mode-side" class="diff-mode-btn px-2.5 py-1 rounded-md font-medium cursor-pointer transition">并排</button>
+                </div>
+                <button onclick="toggleIgnoreOverlay()" id="btn-ignore" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] surface-hover cursor-pointer transition">
+                  动态忽略区 (1)
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Comparison Stage -->
+            <div class="p-4 sm:p-5 checkerboard">
+              <!-- Curtain / Overlay View -->
+              <div id="stage-curtain" class="relative w-full h-[360px] rounded-xl border border-[var(--border)] overflow-hidden select-none bg-[var(--background)] shadow-sm">
+                <!-- Current Layer (Bottom / Full) -->
+                <div id="layer-current" class="absolute inset-0"></div>
+
+                <!-- Baseline Layer (Clipped by slider) -->
+                <div id="layer-baseline-clip" class="absolute inset-0" style="clip-path: inset(0 46% 0 0);">
+                  <div id="layer-baseline" class="absolute inset-0"></div>
+                </div>
+
+                <!-- Diff Bounding Box Overlay -->
+                <div id="layer-annotations" class="absolute inset-0 pointer-events-none"></div>
+
+                <!-- Optional Ignore Region Indicator -->
+                <div id="layer-ignore" class="hidden absolute top-3 right-3 px-2 py-1 rounded border border-[var(--warning)] text-xs font-mono pointer-events-none" style="background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning);">
+                  已忽略动态区: 实时时间戳
+                </div>
+
+                <!-- Labels -->
+                <div id="label-left" class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur pointer-events-none">
+                  已批准基线 (Baseline)
+                </div>
+                <div id="label-right" class="absolute bottom-3 right-3 px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur pointer-events-none">
+                  当前分支 (HEAD)
+                </div>
+
+                <!-- Curtain Divider Line + Handle -->
+                <div id="curtain-divider" class="curtain-handle absolute top-0 bottom-0 z-20" style="left: 54%; width: 28px; transform: translateX(-50%);">
+                  <div class="w-0.5 h-full mx-auto bg-[var(--primary)] shadow-sm"></div>
+                  <div class="w-8 h-8 rounded-full border-2 border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] flex items-center justify-center shadow-md absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <polyline points="15 18 9 12 15 6" transform="translate(-4,0)"/>
+                      <polyline points="9 18 15 12 9 6" transform="translate(4,0)"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Side by Side View -->
+              <div id="stage-side" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-2">
+                  <div class="text-xs font-medium text-[var(--muted-foreground)]">已批准基线 (Baseline)</div>
+                  <div id="side-baseline" class="relative h-[300px] rounded-xl border border-[var(--border)] overflow-hidden bg-[var(--background)]"></div>
+                </div>
+                <div class="space-y-2">
+                  <div class="text-xs font-medium text-[var(--muted-foreground)]">当前分支 (HEAD)</div>
+                  <div id="side-current" class="relative h-[300px] rounded-xl border border-[var(--border)] overflow-hidden bg-[var(--background)]"></div>
+                </div>
+              </div>
+
+              <div class="mt-2.5 flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                <span id="curtain-hint">拖动中间滑块对比基线与当前版本</span>
+                <span class="font-mono">odiff 耗时 42ms · 裁切 1 块送多模态甄别</span>
+              </div>
+            </div>
+
+            <!-- AI Inspection Verdict & HITL Decision Bar -->
+            <div class="p-4 sm:p-5 border-t border-[var(--card-border)] space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="space-y-1.5 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">AI 看图甄别结论</span>
+                    <span id="ai-verdict-pill" class="text-xs px-2 py-0.5 rounded-full border font-medium tint-error">意外样式回归 · 置信度 96%</span>
+                    <span id="hitl-status-pill" class="hidden text-xs px-2 py-0.5 rounded-full border font-medium"></span>
+                  </div>
+                  <p id="ai-summary-text" class="text-sm text-[var(--foreground)] leading-relaxed"></p>
+                  <div class="flex flex-wrap items-center gap-2 pt-1 text-xs text-[var(--muted-foreground)]">
+                    <span>疑似根因：</span>
+                    <code id="ai-cause-code" class="font-mono px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--foreground)]"></code>
+                  </div>
+                </div>
+              </div>
+
+              <!-- HITL Action Row -->
+              <div class="pt-3 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="recordHitl('confirmed_bug')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border tint-error hover:opacity-85 transition cursor-pointer">
+                    <span>✗ 确认为回归 Bug</span>
+                  </button>
+                  <button onclick="recordHitl('approved_baseline')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border tint-success hover:opacity-85 transition cursor-pointer">
+                    <span>✓ 批准为新基线</span>
+                  </button>
+                  <button onclick="recordHitl('ignored_noise')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">
+                    <span>记为动态噪音 (防复报)</span>
+                  </button>
+                </div>
+                <button onclick="copyAgentFeedback('route')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition cursor-pointer">
+                  <span>复制该路由修复提示给 Agent</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BOMBADIL SHRUNK TRACE PLAYER -->
+      <section id="panel-trace" class="hidden space-y-4">
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+          <!-- Trace Header -->
+          <div class="px-4 sm:px-5 py-3.5 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border tint-error">不变量违例</span>
+              <code class="text-sm font-semibold font-mono">always(filterMatchesVisibleRows)</code>
+              <span class="text-xs px-2 py-0.5 rounded-md border tint-primary font-mono">Shrink: 142 步 → 4 步</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="togglePlayTrace()" id="btn-play-trace" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer transition">
+                <span id="play-label">▶ 自动播放</span>
+              </button>
+              <button onclick="stepTrace(-1)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs surface-hover cursor-pointer">← 上一步</button>
+              <button onclick="stepTrace(1)" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs surface-hover cursor-pointer">下一步 →</button>
+            </div>
+          </div>
+
+          <!-- Interactive Timeline Scrubber -->
+          <div class="px-4 sm:px-5 py-4 border-b border-[var(--card-border)] surface-subtle space-y-3">
+            <div id="trace-steps-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-mono text-[var(--muted-foreground)] whitespace-nowrap">时间轴</span>
+              <input id="trace-scrubber" type="range" min="0" max="3" value="3" oninput="selectTraceStep(Number(this.value))" class="w-full accent-[var(--primary)] cursor-pointer" />
+              <span id="trace-time-readout" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] whitespace-nowrap">00:01.42</span>
+            </div>
+          </div>
+
+          <!-- Synchronized Step Snapshot + State Inspector -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[var(--card-border)]">
+            <!-- Left: Snapshot Viewport -->
+            <div class="lg:col-span-7 p-4 sm:p-5 checkerboard">
+              <div class="flex items-center justify-between mb-2.5 text-xs text-[var(--muted-foreground)]">
+                <span id="trace-step-caption" class="font-medium text-[var(--foreground)]"></span>
+                <span class="font-mono">bombadil trace --screenshots</span>
+              </div>
+              <div id="trace-viewport" class="h-[320px] rounded-xl border border-[var(--border)] bg-[var(--background)] overflow-hidden shadow-sm"></div>
+            </div>
+
+            <!-- Right: State / LTL / Console Inspector -->
+            <div class="lg:col-span-5 p-4 sm:p-5 space-y-4 min-w-0">
+              <div class="space-y-1.5">
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">触发动作 (Action)</div>
+                <div id="trace-action-box" class="px-3 py-2 rounded-lg border border-[var(--border)] surface-subtle font-mono text-xs text-[var(--foreground)]"></div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">不变量校验状态 (LTL)</div>
+                <div id="trace-ltl-box" class="px-3 py-2 rounded-lg border text-xs font-medium"></div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">DOM 状态提取快照 (Extractor)</div>
+                <pre id="trace-state-json" class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] font-mono text-xs overflow-x-auto leading-relaxed"></pre>
+              </div>
+
+              <div id="trace-error-wrap" class="space-y-1.5 hidden">
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--error)]">AI 根因与修复建议</div>
+                <div class="p-3 rounded-lg border tint-error text-xs leading-relaxed space-y-2">
+                  <p>快速切换「高优先级 → 全部 → 高优先级」时，第 1 次慢请求晚于第 2 次返回，覆盖了列表状态，导致筛选标签与展示数据不一致。</p>
+                  <button onclick="copyAgentFeedback('trace')" class="px-2.5 py-1 rounded-md border border-current text-xs font-medium hover:opacity-80 cursor-pointer">
+                    复制 4 步复现与根因给 Coding Agent
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: AGENT PIPELINE & SPEC TRANSPARENCY -->
+      <section id="panel-agent" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-[var(--card-border)] flex items-center justify-between">
+            <span class="text-sm font-semibold">5 阶段执行轨迹 (pi-agent-core + 零 Token 核)</span>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">总计 26.4s · $0.014</span>
+          </div>
+          <div class="divide-y divide-[var(--card-border)]">
+            <div class="p-4 flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-full text-xs font-mono flex items-center justify-center border tint-success">1</span>
+                  <span class="text-sm font-medium">变更感知与路由影响面分析</span>
+                  <span class="text-xs px-2 py-0.5 rounded border tint-success font-mono">0 Token</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] pl-7">解析 <code class="font-mono">simple-git</code> 变更 4 个文件；检测到修改全局 <code class="font-mono">tokens.css</code>，自动将 5 个核心路由纳入防回归保护。</p>
+              </div>
+              <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">0.8s</span>
+            </div>
+
+            <div class="p-4 flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-full text-xs font-mono flex items-center justify-center border tint-primary">2</span>
+                  <span class="text-sm font-medium">Bombadil 规则自动生成与纠错 (pi-agent-core)</span>
+                  <span class="text-xs px-2 py-0.5 rounded border tint-primary font-mono">$0.005</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] pl-7">生成 <code class="font-mono">filter-invariant.spec.ts</code> → 第 1 次 <code class="font-mono">tsc</code> 提示提取器空值类型错误 → AI 自动纠错（1/3 次）并冒烟通过。</p>
+              </div>
+              <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">4.1s</span>
+            </div>
+
+            <div class="p-4 flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-full text-xs font-mono flex items-center justify-center border tint-success">3</span>
+                  <span class="text-sm font-medium">确定性并行执行 (Bombadil + Playwright/odiff)</span>
+                  <span class="text-xs px-2 py-0.5 rounded border tint-success font-mono">0 Token</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] pl-7">Bombadil 探索 142 步命中竞态违例并并行 <code class="font-mono">shrink</code> 为 4 步；Playwright + <code class="font-mono">odiff</code> 过滤 3 条零差异路由，裁切 3 块差异图。</p>
+              </div>
+              <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">18.2s</span>
+            </div>
+
+            <div class="p-4 flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-full text-xs font-mono flex items-center justify-center border tint-primary">4</span>
+                  <span class="text-sm font-medium">多模态看图甄别 (pi-ai ImageContent)</span>
+                  <span class="text-xs px-2 py-0.5 rounded border tint-primary font-mono">$0.009</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] pl-7">仅对裁切后的局部对比图进行意图判定：区分 1 处非迭代区遮挡回归与 2 处符合 PR 意图的改版。</p>
+              </div>
+              <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">3.3s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+          <div class="px-4 py-3.5 border-b border-[var(--card-border)] flex items-center justify-between">
+            <span class="text-sm font-semibold font-mono">filter-invariant.spec.ts</span>
+            <span class="text-xs px-2 py-0.5 rounded border tint-success">tsc 通过</span>
+          </div>
+          <pre class="p-4 text-xs font-mono overflow-x-auto leading-relaxed text-[var(--foreground)] bg-[var(--background)]"><code>import { always, extract } from "@antithesishq/bombadil/browser";
+export * from "@antithesishq/bombadil/browser/defaults";
+
+const activeFilter = extract((s) =&gt;
+  s.document.querySelector("[data-filter-active]")?.getAttribute("data-filter-active") ?? "all"
+);
+
+const visiblePriorities = extract((s) =&gt;
+  Array.from(s.document.querySelectorAll("[data-row-priority]"))
+    .map((el) =&gt; el.getAttribute("data-row-priority"))
+);
+
+// 选中高优先级筛选时，列表中绝不能出现非高优先级行
+export const filterMatchesVisibleRows = always(() =&gt; {
+  if (activeFilter.current !== "high") return true;
+  return visiblePriorities.current.every((p) =&gt; p === "high");
+});</code></pre>
+        </div>
+      </section>
+    </main>
+
+    <!-- Subtle Floating Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-lg text-xs font-medium text-[var(--foreground)]">
+      <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+      <span id="toast-msg"></span>
+    </div>
+  </div>
+
+  <script>
+    const routesData = [
+      {
+        id: "dashboard",
+        route: "/dashboard",
+        zone: "regression_guard",
+        zoneLabel: "非迭代防回归区",
+        verdict: "BREAKING_REGRESSION",
+        verdictLabel: "意外样式回归 · 置信度 96%",
+        diffPct: "3.82%",
+        summary: "修改全局 Header 高度后，未同步更新左侧边栏的 sticky top 偏移量，导致 Dashboard 左侧导航第一项「概览」顶部被遮挡约 16px。",
+        cause: "src/styles/tokens.css:L14 (--header-h: 56px -> 72px)",
+        hitl: "pending",
+        hasRegressionBox: true
+      },
+      {
+        id: "settings",
+        route: "/settings",
+        zone: "expected",
+        zoneLabel: "预期改动区",
+        verdict: "EXPECTED_CHANGE",
+        verdictLabel: "预期改版 · 置信度 98%",
+        diffPct: "6.40%",
+        summary: "保存按钮样式与顶部操作区间距按本次 PR 意图调整为新版主色圆角风格，其余表单对齐完好，无意外溢出。",
+        cause: "src/pages/Settings.tsx:L42-L58",
+        hitl: "pending",
+        hasRegressionBox: false
+      },
+      {
+        id: "pricing",
+        route: "/pricing",
+        zone: "expected",
+        zoneLabel: "预期改动区",
+        verdict: "EXPECTED_CHANGE",
+        verdictLabel: "预期改版 · 置信度 95%",
+        diffPct: "1.95%",
+        summary: "顶部导航栏高度与字重按 PR 意图微调，价格卡片区域布局未受影响。",
+        cause: "src/components/TopHeader.tsx:L18",
+        hitl: "pending",
+        hasRegressionBox: false
+      }
+    ];
+
+    const traceSteps = [
+      {
+        index: 1,
+        time: "00:00.28",
+        short: "进入任务列表",
+        action: 'Navigate "/tasks" (initial load, 6 rows)',
+        ltlPassed: true,
+        state: { activeFilter: "all", inflightReq: null, visibleRows: 6, mismatch: 0 },
+        rows: [
+          { title: "修复鉴权 Token 刷新", prio: "high" },
+          { title: "补充暗黑模式对比度", prio: "low" },
+          { title: "优化大列表虚拟滚动", prio: "high" }
+        ],
+        filter: "all"
+      },
+      {
+        index: 2,
+        time: "00:00.64",
+        short: "点击「仅高优先级」",
+        action: 'Click <button data-filter="high">仅看高优先级</button>',
+        ltlPassed: true,
+        state: { activeFilter: "high", inflightReq: "#req_101 (all, slow 400ms)", visibleRows: 2, mismatch: 0 },
+        rows: [
+          { title: "修复鉴权 Token 刷新", prio: "high" },
+          { title: "优化大列表虚拟滚动", prio: "high" }
+        ],
+        filter: "high"
+      },
+      {
+        index: 3,
+        time: "00:00.91",
+        short: "快速来回切筛选",
+        action: 'Click "全部" -> 80ms later Click "仅看高优先级"',
+        ltlPassed: true,
+        state: { activeFilter: "high", inflightReq: "#req_102 (all, pending) & #req_103 (high, resolved)", visibleRows: 2, mismatch: 0 },
+        rows: [
+          { title: "修复鉴权 Token 刷新", prio: "high" },
+          { title: "优化大列表虚拟滚动", prio: "high" }
+        ],
+        filter: "high"
+      },
+      {
+        index: 4,
+        time: "00:01.42",
+        short: "慢响应覆盖列表",
+        action: 'Network Response #req_102 (stale "all") resolved late -> setState()',
+        ltlPassed: false,
+        state: { activeFilter: "high", visiblePriorities: ["high", "low", "high"], violation: "low !== high" },
+        rows: [
+          { title: "修复鉴权 Token 刷新", prio: "high" },
+          { title: "补充暗黑模式对比度 (违例泄露!)", prio: "low", violated: true },
+          { title: "优化大列表虚拟滚动", prio: "high" }
+        ],
+        filter: "high",
+        violated: true
+      }
+    ];
+
+    let activeTab = "visual";
+    let activeRouteId = "dashboard";
+    let diffMode = "curtain";
+    let curtainPct = 54;
+    let showIgnore = false;
+    let activeStepIdx = 3;
+    let playTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      }, 2600);
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ["visual", "trace", "agent"].forEach((t) => {
+        document.getElementById("panel-" + t).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("tab-" + t);
+        if (t === tab) {
+          btn.classList.add("bg-[var(--secondary)]", "text-[var(--foreground)]");
+          btn.classList.remove("text-[var(--muted-foreground)]");
+        } else {
+          btn.classList.remove("bg-[var(--secondary)]", "text-[var(--foreground)]");
+          btn.classList.add("text-[var(--muted-foreground)]");
+        }
+      });
+    }
+
+    function renderSimulatedApp(routeId, variant) {
+      const isCurrent = variant === "current";
+      if (routeId === "dashboard") {
+        const headerH = isCurrent ? "h-16" : "h-11";
+        const sidebarTop = isCurrent ? "-mt-3" : "mt-0";
+        return `
+          <div class="w-full h-full flex flex-col bg-[var(--background)] text-[var(--foreground)] overflow-hidden">
+            <div class="${headerH} px-4 border-b border-[var(--border)] bg-[var(--card)] flex items-center justify-between shrink-0 z-10 relative">
+              <div class="flex items-center gap-2">
+                <div class="w-4 h-4 rounded bg-[var(--primary)]"></div>
+                <span class="text-xs font-semibold">Acme Console</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+                <span class="px-2 py-0.5 rounded bg-[var(--secondary)]">13:44:12</span>
+              </div>
+            </div>
+            <div class="flex flex-1 min-h-0">
+              <div class="w-36 border-r border-[var(--border)] bg-[var(--sidebar)] p-2.5 space-y-1.5 shrink-0 ${sidebarTop}">
+                <div class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] ${isCurrent ? 'opacity-65' : ''}">概览 Dashboard</div>
+                <div class="px-2.5 py-1.5 rounded-md text-xs text-[var(--muted-foreground)]">任务列表</div>
+                <div class="px-2.5 py-1.5 rounded-md text-xs text-[var(--muted-foreground)]">团队成员</div>
+                <div class="px-2.5 py-1.5 rounded-md text-xs text-[var(--muted-foreground)]">系统设置</div>
+              </div>
+              <div class="flex-1 p-4 space-y-3">
+                <div class="text-xs font-semibold">本周活跃指标</div>
+                <div class="grid grid-cols-3 gap-2.5">
+                  <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)]">
+                    <div class="text-xs text-[var(--muted-foreground)]">转化率</div>
+                    <div class="text-sm font-mono font-semibold mt-1">24.8%</div>
+                  </div>
+                  <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)]">
+                    <div class="text-xs text-[var(--muted-foreground)]">日活</div>
+                    <div class="text-sm font-mono font-semibold mt-1">12,480</div>
+                  </div>
+                  <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)]">
+                    <div class="text-xs text-[var(--muted-foreground)]">错误率</div>
+                    <div class="text-sm font-mono font-semibold mt-1">0.02%</div>
+                  </div>
+                </div>
+                <div class="h-28 rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 flex items-end gap-2">
+                  <div class="flex-1 h-12 rounded-t bg-[var(--secondary)]"></div>
+                  <div class="flex-1 h-16 rounded-t bg-[var(--secondary)]"></div>
+                  <div class="flex-1 h-20 rounded-t bg-[var(--primary)]/50"></div>
+                  <div class="flex-1 h-14 rounded-t bg-[var(--secondary)]"></div>
+                  <div class="flex-1 h-24 rounded-t bg-[var(--primary)]/70"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (routeId === "settings") {
+        return `
+          <div class="w-full h-full flex flex-col bg-[var(--background)] text-[var(--foreground)] overflow-hidden">
+            <div class="h-12 px-4 border-b border-[var(--border)] bg-[var(--card)] flex items-center justify-between">
+              <span class="text-xs font-semibold">系统设置 / 偏好配置</span>
+              <span class="px-3 py-1 text-xs font-medium ${isCurrent ? 'rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm' : 'rounded border border-[var(--border)] bg-[var(--secondary)]'}">
+                ${isCurrent ? '保存新版设置' : '保存'}
+              </span>
+            </div>
+            <div class="p-5 space-y-3 max-w-md">
+              <div class="space-y-1">
+                <div class="text-xs text-[var(--muted-foreground)]">工作区名称</div>
+                <div class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs">Proof Engineering</div>
+              </div>
+              <div class="space-y-1">
+                <div class="text-xs text-[var(--muted-foreground)]">通知 Webhook</div>
+                <div class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-mono">https://hooks.acme.dev/ci</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="w-full h-full flex flex-col bg-[var(--background)] text-[var(--foreground)] overflow-hidden">
+          <div class="${isCurrent ? 'h-14' : 'h-11'} px-5 border-b border-[var(--border)] bg-[var(--card)] flex items-center justify-between">
+            <span class="text-xs ${isCurrent ? 'font-bold tracking-tight' : 'font-medium'}">Pricing Plans</span>
+            <span class="text-xs text-[var(--muted-foreground)]">按年付立省 20%</span>
+          </div>
+          <div class="p-5 grid grid-cols-2 gap-3">
+            <div class="p-4 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-1">
+              <div class="text-xs text-[var(--muted-foreground)]">Starter</div>
+              <div class="text-base font-mono font-semibold">$0 / 月</div>
+            </div>
+            <div class="p-4 rounded-xl border border-[var(--primary)] bg-[var(--card)] space-y-1">
+              <div class="text-xs text-[var(--primary)]">Pro</div>
+              <div class="text-base font-mono font-semibold">$29 / 月</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRouteLists() {
+      const unexpected = routesData.filter((r) => r.verdict === "BREAKING_REGRESSION" && r.hitl !== "approved_baseline" && r.hitl !== "ignored_noise");
+      const expected = routesData.filter((r) => !unexpected.includes(r));
+
+      document.getElementById("unexpected-count-pill").textContent = unexpected.length;
+      document.getElementById("tab-visual-count").textContent = unexpected.length;
+      document.getElementById("kpi-visual").textContent = `${5 - unexpected.length} / 5`;
+      document.getElementById("kpi-visual-tag").textContent = unexpected.length > 0 ? `${unexpected.length} 意外回归` : "零意外回归";
+      document.getElementById("kpi-visual-tag").className = unexpected.length > 0 ? "text-xs text-[var(--error)]" : "text-xs text-[var(--success)]";
+
+      const totalBlockers = unexpected.length + 1; // +1 bombadil invariant
+      const badge = document.getElementById("overall-badge");
+      document.getElementById("overall-badge-text").textContent = `发现 ${totalBlockers} 项阻断问题`;
+      badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border tint-error";
+
+      const renderItem = (r) => {
+        const isSelected = r.id === activeRouteId;
+        const isReg = unexpected.includes(r);
+        const dotClass = isReg ? "bg-[var(--error)]" : (r.hitl === "approved_baseline" ? "bg-[var(--success)]" : "bg-[var(--primary)]");
+        const statusText = r.hitl === "approved_baseline" ? "已批准基线" : (r.hitl === "confirmed_bug" ? "已确认 Bug" : (r.hitl === "ignored_noise" ? "已忽略噪音" : r.diffPct));
+        return `
+          <button onclick="selectRoute('${r.id}')" class="w-full text-left px-2.5 py-2 rounded-lg border transition cursor-pointer ${isSelected ? 'border-[var(--primary)] bg-[var(--secondary)]' : 'border-transparent surface-hover'}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0 ${dotClass}"></span>
+                <span class="text-xs font-mono font-medium truncate">${r.route}</span>
+              </div>
+              <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">${statusText}</span>
+            </div>
+          </button>
+        `;
+      };
+
+      document.getElementById("list-unexpected").innerHTML = unexpected.length
+        ? unexpected.map(renderItem).join("")
+        : `<div class="px-2.5 py-2 text-xs text-[var(--success)]">✓ 当前无未处理的意外回归</div>`;
+      document.getElementById("list-expected").innerHTML = expected.map(renderItem).join("");
+    }
+
+    function selectRoute(id) {
+      activeRouteId = id;
+      renderRouteLists();
+      renderVisualDetail();
+    }
+
+    function renderVisualDetail() {
+      const r = routesData.find((x) => x.id === activeRouteId);
+      if (!r) return;
+
+      document.getElementById("route-title").textContent = r.route;
+      const zoneBadge = document.getElementById("route-zone-badge");
+      zoneBadge.textContent = r.zoneLabel;
+      zoneBadge.className = "text-xs px-2 py-0.5 rounded-md border " + (r.zone === "regression_guard" ? "tint-error" : "tint-primary");
+      document.getElementById("route-diff-pct").textContent = "差异 " + r.diffPct;
+
+      const baseHtml = renderSimulatedApp(r.id, "baseline");
+      const currHtml = renderSimulatedApp(r.id, "current");
+      document.getElementById("layer-baseline").innerHTML = baseHtml;
+      document.getElementById("layer-current").innerHTML = currHtml;
+      document.getElementById("side-baseline").innerHTML = baseHtml;
+      document.getElementById("side-current").innerHTML = currHtml;
+
+      const ann = document.getElementById("layer-annotations");
+      if (r.hasRegressionBox) {
+        ann.innerHTML = `
+          <div class="diff-box absolute rounded-md" style="top: 52px; left: 8px; width: 132px; height: 34px;">
+            <span class="absolute -top-6 left-0 px-2 py-0.5 rounded text-xs font-medium border border-[var(--error)] bg-[var(--card)] text-[var(--error)] shadow-sm whitespace-nowrap">意外遮挡 -16px</span>
+          </div>
+        `;
+      } else if (r.id === "settings") {
+        ann.innerHTML = `
+          <div class="expected-box absolute rounded-md" style="top: 8px; right: 12px; width: 108px; height: 32px;">
+            <span class="absolute top-9 right-0 px-1.5 py-0.5 rounded text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] whitespace-nowrap">预期改版区域</span>
+          </div>
+        `;
+      } else {
+        ann.innerHTML = "";
+      }
+
+      const pill = document.getElementById("ai-verdict-pill");
+      pill.textContent = r.verdictLabel;
+      pill.className = "text-xs px-2 py-0.5 rounded-full border font-medium " + (r.verdict === "BREAKING_REGRESSION" ? "tint-error" : "tint-primary");
+      document.getElementById("ai-summary-text").textContent = r.summary;
+      document.getElementById("ai-cause-code").textContent = r.cause;
+
+      const hitlPill = document.getElementById("hitl-status-pill");
+      if (r.hitl === "pending") {
+        hitlPill.classList.add("hidden");
+      } else {
+        hitlPill.classList.remove("hidden");
+        if (r.hitl === "approved_baseline") {
+          hitlPill.textContent = "已写入新基线 (SQLite)";
+          hitlPill.className = "text-xs px-2 py-0.5 rounded-full border font-medium tint-success";
+        } else if (r.hitl === "confirmed_bug") {
+          hitlPill.textContent = "已标记为回归 Bug";
+          hitlPill.className = "text-xs px-2 py-0.5 rounded-full border font-medium tint-error";
+        } else {
+          hitlPill.textContent = "已记入误报忽略记忆";
+          hitlPill.className = "text-xs px-2 py-0.5 rounded-full border font-medium tint-muted";
+        }
+      }
+
+      setDiffMode(diffMode);
+    }
+
+    function setDiffMode(mode) {
+      diffMode = mode;
+      ["curtain", "overlay", "side"].forEach((m) => {
+        const btn = document.getElementById("mode-" + m);
+        if (m === mode) {
+          btn.classList.add("bg-[var(--secondary)]", "text-[var(--foreground)]");
+          btn.classList.remove("text-[var(--muted-foreground)]");
+        } else {
+          btn.classList.remove("bg-[var(--secondary)]", "text-[var(--foreground)]");
+          btn.classList.add("text-[var(--muted-foreground)]");
+        }
+      });
+
+      const stageCurtain = document.getElementById("stage-curtain");
+      const stageSide = document.getElementById("stage-side");
+      const divider = document.getElementById("curtain-divider");
+      const baseClip = document.getElementById("layer-baseline-clip");
+      const labelLeft = document.getElementById("label-left");
+      const hint = document.getElementById("curtain-hint");
+
+      if (mode === "side") {
+        stageCurtain.classList.add("hidden");
+        stageSide.classList.remove("hidden");
+        hint.textContent = "左右并排查看基线与当前版本";
+      } else if (mode === "overlay") {
+        stageCurtain.classList.remove("hidden");
+        stageSide.classList.add("hidden");
+        divider.classList.add("hidden");
+        labelLeft.classList.add("hidden");
+        baseClip.style.clipPath = "inset(0 100% 0 0)";
+        hint.textContent = "高亮显示 odiff 定位出的差异边界框与 AI 标注";
+      } else {
+        stageCurtain.classList.remove("hidden");
+        stageSide.classList.add("hidden");
+        divider.classList.remove("hidden");
+        labelLeft.classList.remove("hidden");
+        updateCurtain(curtainPct);
+        hint.textContent = "拖动中间滑块对比基线与当前版本";
+      }
+    }
+
+    function updateCurtain(pct) {
+      curtainPct = Math.max(5, Math.min(95, pct));
+      document.getElementById("layer-baseline-clip").style.clipPath = `inset(0 ${100 - curtainPct}% 0 0)`;
+      document.getElementById("curtain-divider").style.left = `${curtainPct}%`;
+    }
+
+    // Drag logic for Curtain slider
+    (function initCurtainDrag() {
+      const stage = document.getElementById("stage-curtain");
+      const divider = document.getElementById("curtain-divider");
+      let dragging = false;
+
+      const onMove = (clientX) => {
+        if (!dragging || diffMode !== "curtain") return;
+        const rect = stage.getBoundingClientRect();
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        updateCurtain(pct);
+      };
+
+      divider.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        divider.setPointerCapture(e.pointerId);
+      });
+      stage.addEventListener("pointerdown", (e) => {
+        if (diffMode !== "curtain") return;
+        dragging = true;
+        onMove(e.clientX);
+      });
+      window.addEventListener("pointermove", (e) => onMove(e.clientX));
+      window.addEventListener("pointerup", () => { dragging = false; });
+    })();
+
+    function toggleIgnoreOverlay() {
+      showIgnore = !showIgnore;
+      document.getElementById("layer-ignore").classList.toggle("hidden", !showIgnore);
+      const btn = document.getElementById("btn-ignore");
+      btn.classList.toggle("tint-warning", showIgnore);
+    }
+
+    function toggleUnchanged() {
+      const el = document.getElementById("list-unchanged");
+      const hidden = el.classList.toggle("hidden");
+      document.getElementById("unchanged-arrow").textContent = hidden ? "▸" : "▾";
+    }
+
+    function recordHitl(decision) {
+      const r = routesData.find((x) => x.id === activeRouteId);
+      if (!r) return;
+      r.hitl = decision;
+      renderRouteLists();
+      renderVisualDetail();
+      const labels = {
+        approved_baseline: `已将 ${r.route} 批准为新基线并写入本地 SQLite`,
+        confirmed_bug: `已将 ${r.route} 标记为回归 Bug`,
+        ignored_noise: `已将 ${r.route} 变化模式记入误报记忆库`
+      };
+      showToast(labels[decision]);
+    }
+
+    function renderTraceStep() {
+      const step = traceSteps[activeStepIdx];
+      document.getElementById("trace-scrubber").value = activeStepIdx;
+      document.getElementById("trace-time-readout").textContent = step.time;
+      document.getElementById("trace-step-caption").textContent = `Step ${step.index} / ${traceSteps.length} · ${step.short}`;
+      document.getElementById("trace-action-box").textContent = step.action;
+
+      const ltl = document.getElementById("trace-ltl-box");
+      if (step.ltlPassed) {
+        ltl.textContent = "✓ PASSED — filterMatchesVisibleRows 成立";
+        ltl.className = "px-3 py-2 rounded-lg border text-xs font-medium tint-success";
+      } else {
+        ltl.textContent = "✗ VIOLATED — 选中高优先级时出现 low 优先级任务";
+        ltl.className = "px-3 py-2 rounded-lg border text-xs font-medium tint-error";
+      }
+
+      document.getElementById("trace-state-json").textContent = JSON.stringify(step.state, null, 2);
+      document.getElementById("trace-error-wrap").classList.toggle("hidden", step.ltlPassed);
+
+      // Render steps strip
+      document.getElementById("trace-steps-strip").innerHTML = traceSteps.map((s, idx) => {
+        const active = idx === activeStepIdx;
+        return `
+          <button onclick="selectTraceStep(${idx})" class="text-left p-2.5 rounded-lg border transition cursor-pointer ${active ? 'border-[var(--primary)] bg-[var(--card)] shadow-sm' : 'border-[var(--border)] bg-[var(--background)]/60 surface-hover'}">
+            <div class="flex items-center justify-between text-xs font-mono mb-1">
+              <span class="font-semibold">Step ${s.index}</span>
+              <span class="${s.ltlPassed ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${s.ltlPassed ? 'OK' : '违例'}</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${s.short}</div>
+          </button>
+        `;
+      }).join("");
+
+      // Render simulated snapshot for this trace step
+      document.getElementById("trace-viewport").innerHTML = `
+        <div class="w-full h-full flex flex-col bg-[var(--background)]">
+          <div class="h-11 px-4 border-b border-[var(--border)] bg-[var(--card)] flex items-center justify-between">
+            <span class="text-xs font-semibold">任务列表 (/tasks)</span>
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="px-2 py-0.5 rounded-md ${step.filter === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]'}">全部</span>
+              <span class="px-2 py-0.5 rounded-md ${step.filter === 'high' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--muted-foreground)]'}">仅看高优先级</span>
+            </div>
+          </div>
+          <div class="p-4 space-y-2.5">
+            ${step.rows.map((row) => `
+              <div class="px-3.5 py-2.5 rounded-lg border flex items-center justify-between ${row.violated ? 'tint-error' : 'border-[var(--border)] bg-[var(--card)]'}">
+                <span class="text-xs font-medium">${row.title}</span>
+                <span class="text-xs font-mono px-2 py-0.5 rounded border ${row.prio === 'high' ? 'tint-warning' : (row.violated ? 'tint-error' : 'tint-muted')}">${row.prio}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectTraceStep(idx) {
+      activeStepIdx = Math.max(0, Math.min(traceSteps.length - 1, idx));
+      renderTraceStep();
+    }
+
+    function stepTrace(delta) {
+      selectTraceStep(activeStepIdx + delta);
+    }
+
+    function togglePlayTrace() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        document.getElementById("play-label").textContent = "▶ 自动播放";
+        return;
+      }
+      activeStepIdx = 0;
+      renderTraceStep();
+      document.getElementById("play-label").textContent = "⏸ 暂停";
+      playTimer = setInterval(() => {
+        if (activeStepIdx >= traceSteps.length - 1) {
+          clearInterval(playTimer);
+          playTimer = null;
+          document.getElementById("play-label").textContent = "▶ 重播";
+        } else {
+          activeStepIdx++;
+          renderTraceStep();
+        }
+      }, 900);
+    }
+
+    function copyAgentFeedback(scope) {
+      const msg = scope === "trace"
+        ? "已复制 4 步最小复现路径与竞态根因（可直接粘贴给 Claude Code / Cursor）"
+        : (scope === "route"
+          ? `已复制 ${activeRouteId} 回归诊断与修复建议`
+          : "已复制完整结构化 Proof 诊断摘要（MCP 同款格式）");
+      showToast(msg);
+    }
+
+    function exportHtml() {
+      showToast("已模拟生成离线单文件报告：proof-run_042.html (680 KB)");
+    }
+
+    // Keyboard shortcuts (Linear-style)
+    window.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "1") switchTab("visual");
+      if (e.key === "2") switchTab("trace");
+      if (e.key === "3") switchTab("agent");
+      if (activeTab === "trace") {
+        if (e.key === "ArrowLeft") stepTrace(-1);
+        if (e.key === "ArrowRight") stepTrace(1);
+      }
+    });
+
+    // Init
+    switchTab("visual");
+    renderRouteLists();
+    renderVisualDetail();
+    renderTraceStep();
+  </script>
+</body>
+</html>

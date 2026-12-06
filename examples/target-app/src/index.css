@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+:root {
+  --acme-header-h: 56px;
+}
+
+.scenario-style-regression {
+  --acme-header-h: 80px;
+}

@@ -1,0 +1,44 @@
+{
+  "name": "@uiguard/core",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./types": {
+      "types": "./dist/types.d.ts",
+      "import": "./dist/types.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test src/__tests__/*.test.ts",
+    "spike:pi": "tsx src/spikes/pi-spike.ts",
+    "spike:bombadil": "tsx src/spikes/bombadil-spike.ts",
+    "spike:visual": "tsx src/spikes/visual-spike.ts"
+  },
+  "dependencies": {
+    "@antithesishq/bombadil": "^0.8.1",
+    "@earendil-works/pi-agent-core": "^1.8.0",
+    "@earendil-works/pi-ai": "^1.8.0",
+    "@earendil-works/pi-schema": "^1.8.0",
+    "better-sqlite3": "^11.9.1",
+    "dependency-cruiser": "^16.10.0",
+    "drizzle-orm": "^0.41.0",
+    "execa": "^9.5.2",
+    "odiff-bin": "^4.5.0",
+    "playwright": "^1.52.0",
+    "sharp": "^0.34.1",
+    "simple-git": "^3.27.0",
+    "undici": "7.30.5"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.14.0"
+  }
+}
