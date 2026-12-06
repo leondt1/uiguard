@@ -70,11 +70,11 @@ function getVerdictBadge(item: VisualDiffItem): { text: string; className: strin
 function getHitlBadge(status: HitlStatus): { text: string; className: string } | null {
   switch (status) {
     case "approved_baseline":
-      return { text: "已写入新基线 (SQLite)", className: "tint-success" };
+      return { text: "已设为最新基准图", className: "tint-success" };
     case "confirmed_bug":
-      return { text: "已标记为回归 Bug", className: "tint-error" };
+      return { text: "已确认为页面问题", className: "tint-error" };
     case "ignored_noise":
-      return { text: "已记入误报忽略记忆", className: "tint-muted" };
+      return { text: "已记为动态噪音", className: "tint-muted" };
     default:
       return null;
   }
@@ -392,9 +392,9 @@ export function IntentDiffViewer({
             onClick={() => setShowUnchanged((v) => !v)}
             className="w-full flex items-center justify-between px-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
           >
-            <span className="font-medium">零差异自动放行 (0 Token)</span>
+            <span className="font-medium">画面无变化 · 自动通过</span>
             <span className="inline-flex items-center gap-1 font-mono tabular-nums">
-              {unchangedList.length} 路由
+              {unchangedList.length} 页
               {showUnchanged ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
             </span>
           </button>
@@ -429,8 +429,8 @@ export function IntentDiffViewer({
                 }`}
               >
                 {activeItem.zone === "regression_guard"
-                  ? "非迭代防回归区"
-                  : "预期改动区"}
+                  ? "未改动保护区"
+                  : "本次预期改动"}
               </span>
               <span className="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
                 差异 {activeItem.diffPercentage.toFixed(2)}%
@@ -565,31 +565,31 @@ export function IntentDiffViewer({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <div className="text-xs font-medium text-[var(--muted-foreground)]">
-                    已批准基线 (Baseline)
+                    历史基准图
                   </div>
                   <div className="relative rounded-xl border border-[var(--border)] overflow-hidden bg-[var(--background)]">
                     {baseSrc ? (
                       <img
                         src={baseSrc}
-                        alt="Baseline"
+                        alt="历史基准图"
                         className="w-full h-auto block"
                       />
                     ) : (
                       <div className="h-56 flex items-center justify-center text-xs text-[var(--muted-foreground)]">
-                        无历史基线（首次初始化）
+                        无历史基准图（首次采集）
                       </div>
                     )}
                   </div>
                 </div>
                 <div className="space-y-2">
                   <div className="text-xs font-medium text-[var(--muted-foreground)]">
-                    当前分支 (HEAD)
+                    本次最新截图
                   </div>
                   <div className="relative rounded-xl border border-[var(--border)] overflow-hidden bg-[var(--background)]">
                     {currSrc && (
                       <img
                         src={currSrc}
-                        alt="Current"
+                        alt="本次最新截图"
                         className="w-full h-auto block"
                       />
                     )}
@@ -643,10 +643,10 @@ export function IntentDiffViewer({
                     />
                     {renderBoxOverlays()}
                     <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur pointer-events-none z-20">
-                      已批准基线 (Baseline)
+                      历史基准图
                     </div>
                     <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)]/90 backdrop-blur pointer-events-none z-20">
-                      当前分支 (HEAD)
+                      本次最新截图
                     </div>
                   </div>
                 ) : (
@@ -670,14 +670,14 @@ export function IntentDiffViewer({
             <div className="mt-2.5 flex items-center justify-between text-xs text-[var(--muted-foreground)]">
               <span>
                 {diffMode === "curtain"
-                  ? "拖动中间滑块对比基线与当前版本"
+                  ? "左右拖动中间滑块，直观对比历史基准图与最新截图"
                   : diffMode === "overlay"
-                    ? "高亮显示 odiff 定位出的差异边界框与像素热区"
-                    : "左右并排查看基线与当前版本"}
+                    ? "高亮显示定位出的像素差异区域"
+                    : "左右并排查看历史基准图与最新截图"}
               </span>
               <span className="font-mono tabular-nums">
-                odiff 耗时 {activeItem.diffDurationMs ?? 0}ms · 差异框{" "}
-                {activeItem.boundingBoxes.length} 个
+                像素对比耗时 {activeItem.diffDurationMs ?? 0}ms · 发现{" "}
+                {activeItem.boundingBoxes.length} 处差异
               </span>
             </div>
           </div>
@@ -734,7 +734,7 @@ export function IntentDiffViewer({
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border tint-error hover:opacity-85 transition cursor-pointer"
                   >
                     <X size={13} />
-                    <span>确认为回归 Bug</span>
+                    <span>确认为页面问题</span>
                   </button>
                   <button
                     type="button"
@@ -742,14 +742,14 @@ export function IntentDiffViewer({
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border tint-success hover:opacity-85 transition cursor-pointer"
                   >
                     <Check size={13} />
-                    <span>批准为新基线</span>
+                    <span>批准为新基准图</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onHitlDecision(activeItem.route, "ignored_noise")}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer"
                   >
-                    <span>记为动态噪音 (防复报)</span>
+                    <span>记为动态噪音（防误报）</span>
                   </button>
                 </div>
               )}
@@ -760,7 +760,7 @@ export function IntentDiffViewer({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)] hover:opacity-90 transition cursor-pointer"
               >
                 <Copy size={13} />
-                <span>复制该路由修复提示给 Agent</span>
+                <span>复制修复提示给 AI 助手</span>
               </button>
             </div>
           </div>

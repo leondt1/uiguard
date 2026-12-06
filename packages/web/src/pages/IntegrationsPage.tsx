@@ -37,7 +37,7 @@ export function IntegrationsPage({
       <div>
         <h1 className="text-lg font-semibold tracking-tight">MCP 与系统接入</h1>
         <p className="text-xs text-[var(--muted-foreground)] mt-1">
-          检查本机模型凭据、SQLite 状态目录，并一键将 UIGuard MCP Server 接入 Claude Code / Cursor / Codex。
+          检查本机大模型密钥与数据目录，一键把 UIGuard 接入 Claude Code、Cursor 等 AI 编程助手。
         </p>
       </div>
 
@@ -89,11 +89,11 @@ export function IntegrationsPage({
         <div className="px-5 py-3.5 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
           <div>
             <div className="text-sm font-semibold">
-              MCP Server 配置（Claude Code / Cursor / Codex）
+              AI 编程助手接入配置（MCP 协议 · 支持 Claude Code / Cursor / Codex）
             </div>
             <div className="text-xs text-[var(--muted-foreground)] mt-0.5">
-              暴露 <code className="font-mono">verify_ui_proof</code> 与{" "}
-              <code className="font-mono">get_proof_summary</code>，返回精简结构化诊断（无大图）。
+              向 AI 助手提供 <code className="font-mono">verify_ui_proof</code> 与{" "}
+              <code className="font-mono">get_proof_summary</code> 工具，只返回精简的问题清单和修复建议，不塞大图浪费上下文。
             </div>
           </div>
           <button
@@ -114,15 +114,15 @@ export function IntegrationsPage({
       <section className="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
         <div className="px-5 py-3.5 border-b border-[var(--card-border)] flex items-center gap-2 text-sm font-semibold">
           <Terminal size={14} />
-          <span>CLI 常用命令速查</span>
+          <span>命令行常用指令速查</span>
         </div>
         <div className="p-5 space-y-2.5 text-xs font-mono">
           {[
-            ["uiguard init", "初始化当前项目 .uiguard.json 与 .uiguard/state.db"],
-            ["uiguard run", "运行完整 5 阶段验证管道并输出结论摘要"],
-            ["uiguard serve", "启动本地多项目 Web 工作台（默认端口 4173）"],
-            ["uiguard export <runId>", "导出独立单文件离线 HTML 报告（内联 WebP 截图）"],
-            ["uiguard mcp", "启动标准 MCP stdio Server 供 Coding Agent 调用"],
+            ["uiguard init", "初始化当前项目配置文件与本地数据库"],
+            ["uiguard run", "运行完整 5 步测试并输出结论摘要"],
+            ["uiguard serve", "启动本地多项目可视化工作台（默认端口 4173）"],
+            ["uiguard export <runId>", "导出独立单文件离线 HTML 报告（可直接发同事双击打开）"],
+            ["uiguard mcp", "启动 MCP 服务，供 AI 编程助手自动调用验收"],
           ].map(([cmd, desc]) => (
             <div
               key={cmd}

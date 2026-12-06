@@ -198,7 +198,7 @@ export async function generateAndValidateSpec(
       if (tc.passed) {
         opts.onAgentEvent?.({
           kind: "info",
-          message: `Using configured Bombadil spec ${opts.config.bombadil.specPath} (tsc passed)`,
+          message: `已使用项目自定义规则文件 ${opts.config.bombadil.specPath}（语法检查通过）`,
         });
         return {
           specPath: copiedAbs,
@@ -221,7 +221,7 @@ export async function generateAndValidateSpec(
     await fsp.writeFile(fallbackSpecPath, DEFAULT_FALLBACK_SPEC, "utf8");
     opts.onAgentEvent?.({
       kind: "info",
-      message: `Degraded gracefully to default Bombadil invariants: ${reason}`,
+      message: `已自动切换为默认健康检查规则：${reason}`,
     });
     return {
       specPath: fallbackSpecPath,
@@ -334,7 +334,7 @@ export async function generateAndValidateSpec(
     parameters: readContextParams,
     execute: async (_id, params, _signal, onUpdate) => {
       onUpdate?.({
-        content: [{ type: "text", text: `Reading ${params.filePath ?? "project summary"}...` }],
+        content: [{ type: "text", text: `正在读取 ${params.filePath ?? "项目结构摘要"}...` }],
         details: { filePath: params.filePath ?? "summary" },
       });
 
@@ -459,7 +459,7 @@ export async function generateAndValidateSpec(
       }
 
       onUpdate?.({
-        content: [{ type: "text", text: `Typechecking spec attempt ${writeAttempts}/${MAX_SPEC_FIX_ATTEMPTS}...` }],
+        content: [{ type: "text", text: `正在检查第 ${writeAttempts}/${MAX_SPEC_FIX_ATTEMPTS} 版规则语法...` }],
         details: { attempt: writeAttempts },
       });
 
@@ -510,7 +510,7 @@ export async function generateAndValidateSpec(
       }
 
       onUpdate?.({
-        content: [{ type: "text", text: `Running 5s Bombadil smoke test against ${opts.targetUrl}...` }],
+        content: [{ type: "text", text: `正在对 ${opts.targetUrl} 执行 5 秒快速试跑验证...` }],
         details: { targetUrl: opts.targetUrl },
       });
 
@@ -615,12 +615,25 @@ export async function generateAndValidateSpec(
     },
   });
 
+  const toolDisplayName = (name: string): string => {
+    switch (name) {
+      case "read_project_context":
+        return "读取页面信息";
+      case "write_and_typecheck_spec":
+        return "编写并校验交互规则";
+      case "smoke_run_bombadil":
+        return "快速试跑校验";
+      default:
+        return name;
+    }
+  };
+
   const unsubscribe = agent.subscribe((event) => {
     if (event.type === "tool_execution_start") {
       opts.onAgentEvent?.({
         kind: "tool_start",
         toolName: event.toolName,
-        message: `Running ${event.toolName}`,
+        message: `正在执行：${toolDisplayName(event.toolName)}`,
       });
     } else if (event.type === "tool_execution_update") {
       const txt =
@@ -643,7 +656,7 @@ export async function generateAndValidateSpec(
       opts.onAgentEvent?.({
         kind: "tool_end",
         toolName: event.toolName,
-        message: `Finished ${event.toolName}`,
+        message: `已完成：${toolDisplayName(event.toolName)}`,
         isError: event.isError,
         details: event.result?.details,
       });

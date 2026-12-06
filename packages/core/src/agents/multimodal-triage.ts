@@ -106,17 +106,17 @@ function fallbackVisualVerdict(
     return {
       verdict: "EXPECTED_CHANGE",
       confidence: 0.6,
-      summary: `Route ${item.route} is in expected change zone with ${item.diffPercentage.toFixed(2)}% diff (${reason}).`,
-      suspectedCause: item.route,
-      suggestedFixPrompt: "Review change visually in workbench.",
+      summary: `页面 ${item.route} 处于本次预期改动范围，画面变化 ${item.diffPercentage.toFixed(2)}%（${reason}）。`,
+      suspectedCause: `属于 ${item.route} 的本次预期改动`,
+      suggestedFixPrompt: "请在工作台中快速确认画面效果，满意后可设为新基准图。",
     };
   }
   return {
     verdict: "BREAKING_REGRESSION",
     confidence: 0.7,
-    summary: `Non-target route ${item.route} changed by ${item.diffPercentage.toFixed(2)}% (${reason}).`,
-    suspectedCause: `Unintended change impacting ${item.route}`,
-    suggestedFixPrompt: `Inspect ${item.route} visual regression (${item.diffPercentage.toFixed(2)}% diff) and scope styles to target components.`,
+    summary: `未改动保护页面 ${item.route} 出现 ${item.diffPercentage.toFixed(2)}% 的意外画面变化（${reason}）。`,
+    suspectedCause: `本次改动可能意外影响了 ${item.route} 的样式或布局`,
+    suggestedFixPrompt: `请检查 ${item.route} 页面出现的 ${item.diffPercentage.toFixed(2)}% 视觉差异，并把样式改动限制在目标组件内。`,
   };
 }
 
@@ -157,7 +157,7 @@ export async function runMultimodalTriage(params: {
         currentAsset: capture.currentAsset,
         boundingBoxes: [],
         ignoreRegionsApplied: capture.ignoreRegionsApplied,
-        aiSummary: "首次运行已建立初始视觉基线（0 Token），可在工作台确认。",
+        aiSummary: "首次测试，已自动保存为该页面的初始基准图（不花 AI 费用）。",
         consoleErrors: capture.consoleErrors,
         networkErrors: capture.networkErrors,
         hitlStatus: "pending",
@@ -179,7 +179,7 @@ export async function runMultimodalTriage(params: {
         currentAsset: capture.currentAsset,
         boundingBoxes: [],
         ignoreRegionsApplied: capture.ignoreRegionsApplied,
-        aiSummary: "零差异自动放行（0 Token）",
+        aiSummary: "与历史基准图完全一致，直接放行（不花 AI 费用）。",
         consoleErrors: capture.consoleErrors,
         networkErrors: capture.networkErrors,
         hitlStatus: "pending",
@@ -193,7 +193,7 @@ export async function runMultimodalTriage(params: {
     if (!model || !auth) {
       const fb = fallbackVisualVerdict(
         capture,
-        !model ? "vision model unavailable" : "missing API key"
+        !model ? "未找到看图模型" : "未配置模型 API 密钥"
       );
       const item: VisualDiffItem = {
         route: capture.route,
@@ -276,7 +276,7 @@ export async function runMultimodalTriage(params: {
       const msg = await completeWithRetry(() =>
         models.completeSimple(model, {
           systemPrompt:
-            "You are UIGuard's multimodal visual regression judge. Compare the baseline, current, and diff panels carefully against the PR intent and partition zone. Always submit your judgment by calling the `submit_visual_verdict` tool. Be concise and accurate in Chinese or English.",
+            "你是 UIGuard 的视觉回归评审助手。请仔细对比历史基准图、最新截图和差异热区，结合本次改动意图与页面分区做出准确判断，并始终调用 `submit_visual_verdict` 工具提交结果。注意：summary、suspectedCause、suggestedFixPrompt 这三个文本字段必须全部使用自然、通俗、简洁的简体中文（说人话，让产品和研发一眼看懂）。",
           messages: [
             {
               role: "user",
@@ -305,7 +305,7 @@ export async function runMultimodalTriage(params: {
       } else {
         parsedVerdict = fallbackVisualVerdict(
           capture,
-          msg.errorMessage ?? "unstructured AI response"
+          msg.errorMessage ?? "模型未返回标准结构化结果"
         );
       }
     } catch (err) {
@@ -381,7 +381,7 @@ export async function runMultimodalTriage(params: {
       const msg = await completeWithRetry(() =>
         models.completeSimple(model, {
           systemPrompt:
-            "You diagnose minimal Bombadil UI trace violations. Always call `submit_violation_diagnosis`.",
+            "你是 UIGuard 的前端交互故障诊断专家，负责分析 Bombadil 浓缩后的最小复现路径。请始终调用 `submit_violation_diagnosis` 工具提交结果，并且 rootCause 和 suggestedFix 必须全部使用自然、通俗、直白的简体中文（说人话，清楚说明用户怎么点会触发、为什么坏了、怎么修）。",
           messages: [{ role: "user", content: parts, timestamp: Date.now() }],
           tools: [
             {
@@ -404,8 +404,8 @@ export async function runMultimodalTriage(params: {
 
     if (!bombadilDiagnosis) {
       bombadilDiagnosis = {
-        rootCause: `Invariant "${params.violatedProperty ?? "unknown"}" failed after ${params.shrunkSteps.length} steps (${violationStep?.action ?? "unknown action"}).`,
-        suggestedFix: `Reproduce with the ${params.shrunkSteps.length}-step trace and fix the state synchronization bug causing ${params.violatedProperty ?? "the violation"}.`,
+        rootCause: `执行到第 ${params.shrunkSteps.length} 步（${violationStep?.action ?? "交互操作"}）时，交互规则「${params.violatedProperty ?? "未知规则"}」未通过。`,
+        suggestedFix: `请按这 ${params.shrunkSteps.length} 步复现路径排查页面状态更新或异步请求覆盖逻辑，修复规则「${params.violatedProperty ?? "交互异常"}」触发的问题。`,
       };
     }
   }

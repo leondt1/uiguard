@@ -64,7 +64,7 @@ export function HomePage({
         <div>
           <h1 className="text-lg font-semibold tracking-tight">项目总览</h1>
           <p className="text-xs text-[var(--muted-foreground)] mt-1">
-            管理所有前端源码仓库与纯 URL 黑盒测试目标，追踪视觉防回归与 Bombadil 行为不变量状态。
+            集中管理所有前端代码仓库与线上/测试网址，一站式查看页面视觉防回归和自动交互测试状态。
           </p>
         </div>
 
@@ -115,14 +115,14 @@ export function HomePage({
                 {totalRuns > 0 ? `${overallPassRate}%` : "—"}
               </span>
               <span className="text-xs text-[var(--muted-foreground)]">
-                本地零 Token 核
+                本地引擎无AI执行
               </span>
             </div>
           </div>
 
           <div className="p-4">
             <div className="text-xs text-[var(--muted-foreground)]">
-              累计 AI 消耗 (pi-ai)
+              累计 AI 费用
             </div>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="text-xl font-semibold font-mono tabular-nums">
@@ -142,7 +142,7 @@ export function HomePage({
           {(
             [
               ["all", "全部项目"],
-              ["url_only", "纯 URL 黑盒"],
+              ["url_only", "纯网址黑盒"],
               ["repo", "代码仓库"],
             ] as const
           ).map(([id, label]) => (
@@ -215,7 +215,7 @@ export function HomePage({
                           {proj.mode === "url_only" ? (
                             <>
                               <Globe size={10} />
-                              <span>纯 URL 黑盒</span>
+                              <span>纯网址黑盒</span>
                             </>
                           ) : (
                             <>

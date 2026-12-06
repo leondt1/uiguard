@@ -23,11 +23,11 @@ export interface LiveStageState {
 }
 
 export const INITIAL_STAGE_STATES: Record<StageId, LiveStageState> = {
-  1: { stage: 1, name: "变更影响面与路由分区", status: "pending" },
-  2: { stage: 2, name: "Bombadil 规则生成与校验", status: "pending" },
-  3: { stage: 3, name: "浏览器实时探索与视觉采图", status: "pending" },
-  4: { stage: 4, name: "多模态视觉回归甄别", status: "pending" },
-  5: { stage: 5, name: "生成 ProofBundle 与落盘", status: "pending" },
+  1: { stage: 1, name: "划定测试范围与页面分区", status: "pending" },
+  2: { stage: 2, name: "AI 生成交互检查规则", status: "pending" },
+  3: { stage: 3, name: "浏览器实时探索与视觉截图", status: "pending" },
+  4: { stage: 4, name: "AI 按需看图分析", status: "pending" },
+  5: { stage: 5, name: "保存测试报告", status: "pending" },
 };
 
 interface LiveTestMonitorProps {
@@ -48,28 +48,28 @@ function formatEventLine(log: LiveLogEntry): string {
   switch (evt.type) {
     case "live_frame":
       return evt.source === "bombadil"
-        ? `[Bombadil #${evt.stepIndex ?? 0}] ${evt.action}`
-        : `[Playwright ${evt.route ?? ""}] ${evt.action}`;
+        ? `[自动探索 第 ${evt.stepIndex ?? 0} 步] ${evt.action}`
+        : `[页面截图 ${evt.route ?? ""}] ${evt.action}`;
     case "stage_started":
-      return `Stage ${evt.stage} 开始：${evt.message}`;
+      return `第 ${evt.stage} 步开始：${evt.message}`;
     case "stage_completed":
-      return `Stage ${evt.stage} 完成：${evt.summary}`;
+      return `第 ${evt.stage} 步完成：${evt.summary}`;
     case "stage_failed":
-      return `Stage ${evt.stage} 失败：${evt.error}`;
+      return `第 ${evt.stage} 步失败：${evt.error}`;
     case "agent_event":
-      return evt.toolName ? `Agent 工具 ${evt.toolName}：${evt.message}` : evt.message;
+      return evt.message;
     case "bombadil_progress":
-      return `Bombadil：${evt.message}`;
+      return `交互探索：${evt.message}`;
     case "route_started":
-      return `开始采集路由 ${evt.route} (${evt.zone})`;
+      return `开始截取页面 ${evt.route}（${evt.zone === "expected" ? "预期改动区" : "保护区"}）`;
     case "route_completed":
-      return `路由 ${evt.route} 完成：${evt.verdict} (${evt.diffPercentage.toFixed(2)}%)`;
+      return `页面 ${evt.route} 对比完成（差异 ${evt.diffPercentage.toFixed(2)}%）`;
     case "run_started":
-      return `验证启动：${evt.targetUrl} (${evt.routes.length} 条路由)`;
+      return `测试已启动：${evt.targetUrl}（共 ${evt.routes.length} 个页面）`;
     case "run_completed":
-      return `验证完成：${evt.overallVerdict}`;
+      return `测试全部完成`;
     case "run_failed":
-      return `验证失败：${evt.error}`;
+      return `测试异常中断：${evt.error}`;
   }
 }
 
@@ -164,12 +164,12 @@ export function LiveTestMonitor({
           </div>
 
           {isStreaming ? (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold font-mono border tint-error">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border tint-error">
               <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
-              <span>LIVE 实时画面</span>
+              <span>实时画面直播</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold font-mono border tint-success">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border tint-success">
               <Radio size={11} />
               <span>直播回放</span>
             </span>
@@ -186,26 +186,26 @@ export function LiveTestMonitor({
               {displayedFrame.source === "bombadil" ? (
                 <>
                   <Compass size={11} />
-                  <span>Bombadil 探索</span>
+                  <span>自动交互探索</span>
                 </>
               ) : (
                 <>
                   <Camera size={11} />
-                  <span>Playwright 采图</span>
+                  <span>页面视觉截图</span>
                 </>
               )}
             </span>
           )}
 
           <div className="hidden sm:flex items-center px-2.5 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[11px] font-mono text-[var(--muted-foreground)] max-w-[360px] truncate">
-            {displayedFrame?.url ?? targetUrl ?? "about:blank"}
+            {displayedFrame?.url ?? targetUrl ?? "等待打开页面..."}
           </div>
         </div>
 
         <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--muted-foreground)]">
           {displayedFrame?.stepIndex !== undefined && (
             <span className="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
-              Step #{displayedFrame.stepIndex}
+              第 {displayedFrame.stepIndex} 步
             </span>
           )}
           {displayedFrame?.route && (
@@ -264,7 +264,7 @@ export function LiveTestMonitor({
                       <span className="w-2 h-2 rounded-full bg-white shadow" />
                     </span>
                     <span className="absolute left-5 -top-2 whitespace-nowrap px-1.5 py-0.5 rounded bg-zinc-950/90 border border-indigo-400/50 text-[10px] font-mono text-indigo-200 shadow">
-                      click ({displayedFrame.clickPoint.x},{" "}
+                      点击 ({displayedFrame.clickPoint.x},{" "}
                       {displayedFrame.clickPoint.y})
                     </span>
                   </div>
@@ -299,12 +299,12 @@ export function LiveTestMonitor({
                 </div>
                 <div className="text-sm font-semibold">
                   {activeStage
-                    ? `Stage ${activeStage.stage}：${activeStage.name}`
-                    : "正在初始化验证环境…"}
+                    ? `第 ${activeStage.stage} 步：${activeStage.name}`
+                    : "正在初始化测试环境…"}
                 </div>
                 <p className="text-xs text-zinc-400 leading-relaxed">
                   {liveStatusMsg ??
-                    "准备分析目标页面并生成不变量规则，进入 Stage 3 浏览器执行后将自动接入实时测试画面与点击轨迹。"}
+                    "正在分析页面并生成交互规则，进入第 3 步浏览器执行后将自动接入实时测试画面与点击轨迹。"}
                 </p>
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-zinc-300">
                   <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />

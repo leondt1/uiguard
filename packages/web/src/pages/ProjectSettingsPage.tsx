@@ -157,8 +157,8 @@ export function ProjectSettingsPage({
                 onChange={(e) => setMode(e.target.value as ProjectMode)}
                 className="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs"
               >
-                <option value="url_only">纯 URL 黑盒测试 (url_only)</option>
-                <option value="repo">绑定本地代码仓库 (repo)</option>
+                <option value="url_only">纯网址黑盒测试</option>
+                <option value="repo">绑定本地代码仓库</option>
               </select>
             </label>
           </div>
@@ -200,7 +200,7 @@ export function ProjectSettingsPage({
                 />
               </label>
               <label className="block space-y-1">
-                <span className="text-xs font-medium">Base Ref</span>
+                <span className="text-xs font-medium">对比基准分支</span>
                 <input
                   value={baseRef}
                   onChange={(e) => setBaseRef(e.target.value)}
@@ -303,7 +303,7 @@ export function ProjectSettingsPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div className="space-y-1.5">
               <span className="text-xs font-medium block">
-                规则规划模型 (Stage 2 · pi-agent-core)
+                规则生成模型（第 2 步）
               </span>
               <div className="flex gap-2">
                 <input
@@ -320,7 +320,7 @@ export function ProjectSettingsPage({
             </div>
             <div className="space-y-1.5">
               <span className="text-xs font-medium block">
-                多模态看图模型 (Stage 4 · pi-ai)
+                多模态看图模型（第 4 步）
               </span>
               <div className="flex gap-2">
                 <input
@@ -340,7 +340,7 @@ export function ProjectSettingsPage({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <label className="block space-y-1">
               <span className="text-xs text-[var(--muted-foreground)]">
-                Headers (`Key: Value` 每行一条)
+                自定义请求头（每行一条，格式 Key: Value）
               </span>
               <textarea
                 rows={3}
@@ -351,7 +351,7 @@ export function ProjectSettingsPage({
             </label>
             <label className="block space-y-1">
               <span className="text-xs text-[var(--muted-foreground)]">
-                Cookies (`NAME=VALUE` 每行一条)
+                登录 Cookie（每行一条，格式 NAME=VALUE）
               </span>
               <textarea
                 rows={3}
@@ -381,7 +381,7 @@ export function ProjectSettingsPage({
         <div>
           <div className="text-sm font-semibold text-[var(--error)]">删除项目</div>
           <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
-            将同时删除该项目在本地 SQLite 中的运行记录、基线索引、忽略区与 HITL 记忆，不可撤销。
+            将同时删除该项目在本地数据库中的运行记录、基准图索引、忽略区与人工复核记忆，不可撤销。
           </p>
         </div>
 

@@ -146,9 +146,24 @@ export function formatTimestampSec(ms: number): string {
 
 export function formatCompactTokens(input: number, output: number): string {
   const total = input + output;
-  if (total === 0) return "0 tok";
-  if (total < 1000) return `${total} tok`;
-  return `${(total / 1000).toFixed(1)}K tok`;
+  if (total === 0) return "0 token";
+  if (total < 1000) return `${total} token`;
+  return `${(total / 1000).toFixed(1)}K token`;
+}
+
+export function formatVerdictZh(verdict?: string): string {
+  switch (verdict) {
+    case "PASS":
+      return "全部通过";
+    case "REGRESSION_DETECTED":
+      return "发现问题";
+    case "NEEDS_REVIEW":
+      return "待人工复核";
+    case "ENV_ERROR":
+      return "运行异常";
+    default:
+      return verdict || "未知状态";
+  }
 }
 
 export type LiveLogEntry = {

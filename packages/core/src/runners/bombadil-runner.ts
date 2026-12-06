@@ -106,7 +106,7 @@ const BUILTIN_SNAPSHOT_NAMES = new Set([
 
 function formatBombadilAction(action: unknown): string {
   if (action === null || action === undefined) {
-    return "Initial load";
+    return "打开页面（初始状态）";
   }
   if (typeof action === "string") {
     return action;
@@ -127,31 +127,31 @@ function formatBombadilAction(action: unknown): string {
       fp.test_id ??
       fp.id ??
       "";
-    const tag = fp.tag ?? "element";
+    const tag = fp.tag ?? "元素";
     const pt = obj.Click.point ?? { x: 0, y: 0 };
     return label
-      ? `Click <${tag} "${String(label)}"> (${Math.round(pt.x)}, ${Math.round(pt.y)})`
-      : `Click <${tag}> (${Math.round(pt.x)}, ${Math.round(pt.y)})`;
+      ? `点击「${String(label)}」（${Math.round(pt.x)}, ${Math.round(pt.y)}）`
+      : `点击 <${tag}>（${Math.round(pt.x)}, ${Math.round(pt.y)}）`;
   }
   if (obj.DoubleClick) {
     const fp = obj.DoubleClick.fingerprint ?? {};
-    const label = fp.textContent ?? fp.text_content ?? fp.tag ?? "element";
-    return `DoubleClick "${String(label)}"`;
+    const label = fp.textContent ?? fp.text_content ?? fp.tag ?? "元素";
+    return `双击「${String(label)}」`;
   }
   if (obj.TypeText) {
-    return `TypeText "${String(obj.TypeText.text ?? "")}"`;
+    return `输入内容「${String(obj.TypeText.text ?? "")}」`;
   }
   if (obj.PressKey) {
-    return `PressKey (code=${String(obj.PressKey.code ?? "")})`;
+    return `按下按键（键码 ${String(obj.PressKey.code ?? "")}）`;
   }
   if (obj.ScrollDown) {
-    return `ScrollDown ${String(obj.ScrollDown.distance ?? 0)}px`;
+    return `向下滚动 ${String(obj.ScrollDown.distance ?? 0)}px`;
   }
   if (obj.ScrollUp) {
-    return `ScrollUp ${String(obj.ScrollUp.distance ?? 0)}px`;
+    return `向上滚动 ${String(obj.ScrollUp.distance ?? 0)}px`;
   }
   if (obj.Custom) {
-    return `Custom:${String(obj.Custom.name ?? "action")}`;
+    return `执行操作：${String(obj.Custom.name ?? "自定义动作")}`;
   }
   return JSON.stringify(action);
 }
@@ -293,7 +293,7 @@ export async function runBombadilExploration(
 
   opts.onProgress?.({
     status: "exploring",
-    message: `Starting Bombadil exploration on ${opts.targetUrl} (limit ${opts.timeLimit}${opts.headed ? ", headed Chrome" : ""})`,
+    message: `开始自动交互探索：${opts.targetUrl}（限时 ${opts.timeLimit}${opts.headed ? "，已弹出实体 Chrome 窗口" : ""}）`,
   });
 
   const testArgs = [
@@ -412,7 +412,7 @@ export async function runBombadilExploration(
       `Bombadil exited with code ${testResult.exitCode}`;
     opts.onProgress?.({
       status: "error",
-      message: `Bombadil environment error: ${errText.slice(0, 160)}`,
+      message: `交互探索启动异常：${errText.slice(0, 160)}`,
     });
     return {
       status: "error",
@@ -436,7 +436,7 @@ export async function runBombadilExploration(
   if (testResult.exitCode === 0) {
     opts.onProgress?.({
       status: "passed",
-      message: `All invariants passed across ${rawStepCount} exploration steps`,
+      message: `交互探索全部通过（共执行 ${rawStepCount} 步操作，未触发异常）`,
       rawStepCount,
     });
     return {
@@ -456,7 +456,7 @@ export async function runBombadilExploration(
 
   opts.onProgress?.({
     status: "shrinking",
-    message: `Violation detected (${violatedProperty ?? "invariant"}) at step ${rawStepCount}; shrinking trace...`,
+    message: `在第 ${rawStepCount} 步发现交互异常（${violatedProperty ?? "规则违例"}），正在自动浓缩最小复现步骤...`,
     rawStepCount,
     violatedProperty,
   });
@@ -506,8 +506,8 @@ export async function runBombadilExploration(
   opts.onProgress?.({
     status: "extracting",
     message: shrinkFallback
-      ? `Shrink failed; extracting original trace (${rawStepCount} steps)`
-      : `Extracting shrunk trace screenshots and states`,
+      ? `步骤浓缩未完成，改为导出原始操作截图（共 ${rawStepCount} 步）`
+      : `正在导出最小复现路径的每步截图与页面状态...`,
     rawStepCount,
     violatedProperty,
   });
@@ -553,7 +553,7 @@ export async function runBombadilExploration(
 
   opts.onProgress?.({
     status: "violated",
-    message: `Captured ${shrunkSteps.length} reproduction steps (from ${rawStepCount} raw steps)`,
+    message: `已将 ${rawStepCount} 步操作浓缩为 ${shrunkSteps.length} 步最小复现路径`,
     rawStepCount,
     shrunkStepCount: shrunkSteps.length,
     violatedProperty,

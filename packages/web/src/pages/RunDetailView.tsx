@@ -30,6 +30,7 @@ import {
 } from "../components/LiveTestMonitor";
 import { ShrunkTracePlayer } from "../components/ShrunkTracePlayer";
 import {
+  formatVerdictZh,
   isActiveRegression,
   type LiveLogEntry,
   type RunSummary,
@@ -161,7 +162,7 @@ export function RunDetailView({
             });
             setLiveStatusMsg(
               evt.source === "bombadil"
-                ? `实时画面 · Bombadil Step #${evt.stepIndex ?? 0}: ${evt.action}`
+                ? `实时画面 · 自动探索 第 ${evt.stepIndex ?? 0} 步：${evt.action}`
                 : `实时画面 · ${evt.action}`
             );
           } else if ("message" in evt && evt.message) {
@@ -171,12 +172,25 @@ export function RunDetailView({
           if (evt.type === "run_completed") {
             setBundle(evt.bundle);
             onBundleLoaded?.(evt.bundle);
+            setSiblingRuns((prev) =>
+              prev.map((r) =>
+                r.id === evt.bundle.runId
+                  ? {
+                      ...r,
+                      status: "completed",
+                      overallVerdict: evt.overallVerdict,
+                      durationMs: evt.bundle.metrics.durationMs,
+                      costUsd: evt.bundle.metrics.tokens.totalUsd,
+                    }
+                  : r
+              )
+            );
             setIsStreaming(false);
             setLiveStatusMsg(null);
             setActiveTab("visual");
             es.close();
             void onRunFinished?.();
-            showToast(`验证完成：${evt.overallVerdict}`);
+            showToast(`测试完成：${formatVerdictZh(evt.overallVerdict)}`);
           } else if (evt.type === "run_failed") {
             setIsStreaming(false);
             setLiveStatusMsg(null);
@@ -519,7 +533,7 @@ export function RunDetailView({
               >
                 {siblingRuns.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.id} ({r.overallVerdict})
+                    {r.id}（{formatVerdictZh(r.overallVerdict)}）
                   </option>
                 ))}
               </select>
@@ -532,7 +546,7 @@ export function RunDetailView({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] surface-hover transition cursor-pointer"
               >
                 <Copy size={13} />
-                <span>复制给 Coding Agent</span>
+                <span>复制诊断给 AI 助手</span>
               </button>
             )}
 
@@ -582,7 +596,7 @@ export function RunDetailView({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer"
               >
                 <Download size={13} />
-                <span>导出 PR 报告</span>
+                <span>导出离线报告</span>
               </button>
             )}
           </div>
@@ -657,7 +671,7 @@ export function RunDetailView({
                     : "text-[var(--muted-foreground)]"
                 }`}
               >
-                <span>最小复现时间轴</span>
+                <span>问题复现回放</span>
                 <span
                   className={`px-1.5 py-0.5 rounded-full text-xs font-mono tabular-nums border ${
                     bundle.bombadil.status === "violated"
@@ -680,15 +694,15 @@ export function RunDetailView({
                     : "text-[var(--muted-foreground)]"
                 }`}
               >
-                <span>Agent 轨迹与规则</span>
+                <span>执行过程与规则</span>
                 <span className="px-1.5 py-0.5 rounded-full text-xs font-mono tabular-nums border tint-muted">
-                  {stagesCount} 阶段
+                  {stagesCount} 步
                 </span>
               </button>
             </div>
 
             <div className="text-xs text-[var(--muted-foreground)] flex items-center gap-2 shrink-0 whitespace-nowrap">
-              <span>靶子环境：</span>
+              <span>被测网址：</span>
               <code className="font-mono px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--card)]">
                 {bundle.targetUrl ?? "http://localhost:5173"}
               </code>

@@ -18,9 +18,9 @@ interface NewProjectPageProps {
 }
 
 const VIEWPORT_PRESETS = [
-  { label: "Desktop 1280×800", width: 1280, height: 800 },
-  { label: "Wide 1440×900", width: 1440, height: 900 },
-  { label: "Mobile 390×844", width: 390, height: 844 },
+  { label: "桌面端 1280×800", width: 1280, height: 800 },
+  { label: "宽屏 1440×900", width: 1440, height: 900 },
+  { label: "手机端 390×844", width: 390, height: 844 },
 ];
 
 export function NewProjectPage({
@@ -186,7 +186,7 @@ export function NewProjectPage({
       <div>
         <h1 className="text-lg font-semibold tracking-tight">新建测试项目</h1>
         <p className="text-xs text-[var(--muted-foreground)] mt-1">
-          支持「纯 URL 黑盒测试」与「绑定本地前端源码仓库」两种模式，每个项目拥有独立的视觉基线、忽略区与历史记录。
+          支持「纯网址黑盒测试」与「绑定本地代码仓库」两种模式，每个项目拥有独立的基准图、忽略区与测试记录。
         </p>
       </div>
 
@@ -210,14 +210,14 @@ export function NewProjectPage({
           <div className="flex items-center justify-between">
             <div className="inline-flex items-center gap-2 text-sm font-semibold">
               <Globe size={16} className="text-[var(--primary)]" />
-              <span>纯 URL 黑盒测试</span>
+              <span>纯网址黑盒测试</span>
             </div>
-            <span className="text-[11px] font-mono px-2 py-0.5 rounded border tint-primary">
-              零源码依赖
+            <span className="text-[11px] px-2 py-0.5 rounded border tint-primary">
+              无需源码
             </span>
           </div>
           <p className="text-xs text-[var(--muted-foreground)] mt-2 leading-relaxed">
-            直接输入任意线上、测试环境或本地 URL 即可开启 Bombadil 交互探索 + 像素级视觉回归防护，无需本地 Git 仓库。
+            输入任意线上、测试环境或本地网址即可开启自动交互探索与像素级视觉对比，不需要本地代码仓库。
           </p>
         </button>
 
@@ -386,11 +386,11 @@ export function NewProjectPage({
                 />
               </label>
               <label className="block space-y-1.5">
-                <span className="text-xs font-medium">源码目录 (dependency-cruiser)</span>
+                <span className="text-xs font-medium">源码目录（用于分析页面依赖）</span>
                 <input
                   value={sourceDir}
                   onChange={(e) => setSourceDir(e.target.value)}
-                  placeholder="src 或 examples/target-app/src"
+                  placeholder="例如 src 或 examples/demo-saas-app/src"
                   className="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-mono"
                 />
               </label>
@@ -490,13 +490,13 @@ export function NewProjectPage({
               onClick={() => setShowAuth((v) => !v)}
               className="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline-offset-4 hover:underline cursor-pointer"
             >
-              {showAuth ? "▾ 收起鉴权配置 (Headers / Cookies)" : "▸ 高级选项：配置请求头 / Cookie 鉴权"}
+              {showAuth ? "▾ 收起登录鉴权配置（请求头 / Cookie）" : "▸ 高级选项：配置请求头 / Cookie 登录态"}
             </button>
             {showAuth && (
               <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="block space-y-1">
                   <span className="text-xs text-[var(--muted-foreground)]">
-                    自定义 Headers（每行 `Key: Value`）
+                    自定义请求头（每行一条，格式 Key: Value）
                   </span>
                   <textarea
                     rows={3}
@@ -508,7 +508,7 @@ export function NewProjectPage({
                 </label>
                 <label className="block space-y-1">
                   <span className="text-xs text-[var(--muted-foreground)]">
-                    Cookies（每行 `NAME=VALUE`）
+                    登录 Cookie（每行一条，格式 NAME=VALUE）
                   </span>
                   <textarea
                     rows={3}

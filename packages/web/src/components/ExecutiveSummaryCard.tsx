@@ -56,10 +56,14 @@ export function ExecutiveSummaryCard({
   const rawStepCount = bundle.bombadil.rawStepCount;
   const reductionLabel =
     hasBombadilViolation && rawStepCount
-      ? `${rawStepCount}→${shrunkCount} 步`
+      ? `${rawStepCount} 步→浓缩为 ${shrunkCount} 步`
       : bundle.bombadil.status === "passed"
-        ? `${rawStepCount ?? 0} 步通过`
-        : bundle.bombadil.status;
+        ? `探索 ${rawStepCount ?? 0} 步无异常`
+        : bundle.bombadil.status === "skipped"
+          ? "本次已跳过"
+          : bundle.bombadil.status === "error"
+            ? "运行异常"
+            : "等待执行";
 
   return (
     <section className="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
@@ -74,10 +78,10 @@ export function ExecutiveSummaryCard({
               <span>{badgeText}</span>
             </span>
             <span className="text-xs text-[var(--muted-foreground)] font-mono">
-              Run #{bundle.runId} · {new Date(bundle.createdAt).toLocaleString()}
+              编号 #{bundle.runId} · {new Date(bundle.createdAt).toLocaleString()}
             </span>
             <span className="hidden sm:inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-md border tint-muted">
-              {isOfflineReport ? "离线 PR 报告（只读）" : "MCP 闭环就绪"}
+              {isOfflineReport ? "离线分享报告（只读）" : "支持 AI 编程助手接入"}
             </span>
           </div>
           <p className="text-sm text-[var(--foreground)] leading-relaxed">
@@ -93,15 +97,15 @@ export function ExecutiveSummaryCard({
                   <>
                     检测到{" "}
                     <strong className="font-semibold">
-                      {activeRegressions} 处视觉回归
+                      {activeRegressions} 处页面视觉异常
                     </strong>
                     {hasBombadilViolation && (
                       <>
                         {" "}
                         及{" "}
                         <strong className="font-semibold">
-                          1 项不变量违例（{bundle.bombadil.violatedProperty ?? "invariant"}，
-                          {shrunkCount} 步最小复现）
+                          1 项交互异常（规则：{bundle.bombadil.violatedProperty ?? "交互检查"}，
+                          {shrunkCount} 步可复现）
                         </strong>
                       </>
                     )}
@@ -131,7 +135,7 @@ export function ExecutiveSummaryCard({
         <div className="px-4 py-3 flex items-center justify-between gap-2">
           <div>
             <div className="text-xs text-[var(--muted-foreground)]">
-              行为不变量 (Bombadil)
+              交互稳定性检查
             </div>
             <div className="mt-0.5 flex items-baseline gap-2">
               <span className="text-base font-semibold font-mono tabular-nums">
@@ -145,12 +149,12 @@ export function ExecutiveSummaryCard({
                 }`}
               >
                 {bundle.metrics.invariantFailed > 0
-                  ? `${bundle.metrics.invariantFailed} 违例`
+                  ? `${bundle.metrics.invariantFailed} 项异常`
                   : "全部通过"}
               </span>
             </div>
           </div>
-          <span className="text-xs font-mono text-[var(--muted-foreground)]">
+          <span className="text-xs text-[var(--muted-foreground)]">
             {reductionLabel}
           </span>
         </div>
@@ -158,7 +162,7 @@ export function ExecutiveSummaryCard({
         <div className="px-4 py-3 flex items-center justify-between gap-2">
           <div>
             <div className="text-xs text-[var(--muted-foreground)]">
-              视觉防回归 (Intent Diff)
+              页面视觉防回归
             </div>
             <div className="mt-0.5 flex items-baseline gap-2">
               <span className="text-base font-semibold font-mono tabular-nums">
@@ -172,45 +176,45 @@ export function ExecutiveSummaryCard({
                 }`}
               >
                 {activeRegressions > 0
-                  ? `${activeRegressions} 意外回归`
-                  : "防线全绿"}
+                  ? `${activeRegressions} 处意外异常`
+                  : "全部正常"}
               </span>
             </div>
           </div>
           <span className="text-xs text-[var(--muted-foreground)]">
-            {expectedChanges} 预期改动
+            {expectedChanges} 处预期改版
           </span>
         </div>
 
         <div className="px-4 py-3 flex items-center justify-between gap-2">
           <div>
             <div className="text-xs text-[var(--muted-foreground)]">
-              总耗时 (本地零 Token 核)
+              总耗时（本地无AI执行）
             </div>
             <div className="mt-0.5 flex items-baseline gap-2">
               <span className="text-base font-semibold font-mono tabular-nums">
                 {formatDurationMs(bundle.metrics.durationMs)}
               </span>
               <span className="text-xs text-[var(--success)]">
-                {zeroTokenPct}% 路由 0 Token
+                {zeroTokenPct}% 页面无需AI
               </span>
             </div>
           </div>
           <span className="text-xs font-mono text-[var(--muted-foreground)]">
-            {totalVisualGuarded} 路由
+            共 {totalVisualGuarded} 页
           </span>
         </div>
 
         <div className="px-4 py-3 flex items-center justify-between gap-2">
           <div>
             <div className="text-xs text-[var(--muted-foreground)]">
-              AI 消耗 (pi-ai 账单)
+              本次 AI 费用
             </div>
             <div className="mt-0.5 flex items-baseline gap-2">
               <span className="text-base font-semibold font-mono tabular-nums">
                 ${bundle.metrics.tokens.totalUsd.toFixed(4)}
               </span>
-              <span className="text-xs font-mono text-[var(--muted-foreground)]">
+              <span className="text-xs text-[var(--muted-foreground)]">
                 {formatCompactTokens(
                   bundle.metrics.tokens.input,
                   bundle.metrics.tokens.output
@@ -220,8 +224,8 @@ export function ExecutiveSummaryCard({
           </div>
           <span className="text-xs text-[var(--muted-foreground)]">
             {bundle.bombadil.usedDefaultFallback
-              ? "规则兜底"
-              : `纠错 ${bundle.bombadil.specAutoFixAttempts} 次`}
+              ? "默认健康规则"
+              : `规则自检修正 ${bundle.bombadil.specAutoFixAttempts} 次`}
           </span>
         </div>
       </div>

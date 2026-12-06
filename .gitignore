@@ -4,5 +4,6 @@ dist-singlefile/
 .env
 .env.local
 .uiguard/
+.uiguard.bak-*/
 *.tsbuildinfo
 .DS_Store

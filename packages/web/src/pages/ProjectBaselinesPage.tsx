@@ -95,7 +95,7 @@ export function ProjectBaselinesPage({
             {project.name} · 视觉基线与忽略区
           </h1>
           <p className="text-xs text-[var(--muted-foreground)] mt-1">
-            管理该项目下已批准的视觉基线图、odiff 动态忽略区域以及沉淀给多模态模型的 HITL 验收记忆。
+            管理该项目的历史基准图、动态忽略区域，以及你之前的人工复核记录（AI 后续判断会自动参考）。
           </p>
         </div>
 
@@ -134,7 +134,7 @@ export function ProjectBaselinesPage({
             }`}
           >
             <Brain size={13} />
-            <span>HITL 记忆 ({memories.length})</span>
+            <span>人工复核记忆 ({memories.length})</span>
           </button>
         </div>
       </div>
@@ -251,7 +251,7 @@ export function ProjectBaselinesPage({
         <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
           {memories.length === 0 ? (
             <div className="p-10 text-center text-xs text-[var(--muted-foreground)]">
-              暂无 HITL 验收记忆。每次你在结果页点击「批准为新基线 / 确认 Bug / 记为噪音」都会自动沉淀在此，供后续多模态判定参考。
+              暂无人工复核记忆。每次你在结果页点击「批准为新基准图 / 确认为页面问题 / 记为动态噪音」都会自动保存在此，供后续 AI 判断参考。
             </div>
           ) : (
             <div className="divide-y divide-[var(--card-border)]">
@@ -272,7 +272,11 @@ export function ProjectBaselinesPage({
                               : "tint-muted"
                         }`}
                       >
-                        {m.decision}
+                        {m.decision === "approved_baseline"
+                          ? "已设为基准图"
+                          : m.decision === "confirmed_bug"
+                            ? "确认为问题"
+                            : "标记为噪音"}
                       </span>
                       <span className="font-mono text-[var(--muted-foreground)]">
                         {new Date(m.createdAt).toLocaleString()}

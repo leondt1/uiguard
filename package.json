@@ -8,7 +8,11 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r --if-present test",
     "dev:target": "pnpm --filter @uiguard/target-app dev",
+    "dev:demo": "pnpm --filter @uiguard/demo-saas-app dev",
     "dev:web": "pnpm --filter @uiguard/web dev",
+    "demo:prepare": "tsx scripts/prepare-demo.ts",
+    "state:export": "tsx scripts/export-state.ts",
+    "state:import": "tsx scripts/import-state.ts",
     "spike:pi": "pnpm --filter @uiguard/core spike:pi",
     "spike:bombadil": "pnpm --filter @uiguard/core spike:bombadil",
     "spike:visual": "pnpm --filter @uiguard/core spike:visual"

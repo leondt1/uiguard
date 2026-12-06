@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+:root {
+  --nova-accent: #6366f1;
+}
+
+/* Simulated shared-button regression in v2-pr-candidate affecting /settings only */
+.nova-settings-regression .nova-save-btn {
+  margin-top: 52px;
+  margin-right: 180px;
+  padding: 14px 28px;
+  transform: translateY(34px) scale(1.12);
+  position: relative;
+  z-index: 30;
+}

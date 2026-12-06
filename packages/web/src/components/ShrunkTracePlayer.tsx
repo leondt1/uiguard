@@ -63,14 +63,14 @@ export function ShrunkTracePlayer({
         </div>
         <h3 className="text-sm font-semibold">
           {bundle.bombadil.status === "passed"
-            ? `Bombadil 探索全部通过（${bundle.bombadil.rawStepCount ?? 0} 步无不变量违例）`
+            ? `自动交互探索全部通过（共执行 ${bundle.bombadil.rawStepCount ?? 0} 步操作，未发现异常）`
             : bundle.bombadil.status === "error"
-              ? "Bombadil 运行遇到环境错误"
-              : "本次运行未生成 Bombadil 违例复现轨迹"}
+              ? "自动交互探索遇到环境异常"
+              : "本次运行未产生异常复现步骤"}
         </h3>
         <p className="text-xs text-[var(--muted-foreground)] max-w-lg mx-auto">
           {bundle.bombadil.errorMessage ??
-            "所有已声明的 LTL 行为不变量与运行时错误检查均未触发违例，无需最小化复现路径。"}
+            "所有交互稳定性规则与页面报错检查均已通过，无需复现排查。"}
         </p>
       </section>
     );
@@ -87,15 +87,15 @@ export function ShrunkTracePlayer({
         <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border tint-error">
-              不变量违例
+              发现交互异常
             </span>
             <code className="text-sm font-semibold font-mono">
-              always({bundle.bombadil.violatedProperty ?? "invariant"})
+              触发规则：{bundle.bombadil.violatedProperty ?? "交互检查"}
             </code>
             <span className="text-xs px-2 py-0.5 rounded-md border tint-primary font-mono">
               {bundle.bombadil.shrinkFallback
-                ? `原始轨迹 (Shrink 降级: ${steps.length} 步)`
-                : `Shrink: ${rawSteps} 步 → ${steps.length} 步`}
+                ? `原始操作记录（共 ${steps.length} 步）`
+                : `已浓缩：${rawSteps} 步 → ${steps.length} 步最小复现`}
             </span>
           </div>
 
@@ -160,7 +160,7 @@ export function ShrunkTracePlayer({
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs font-mono mb-1">
-                    <span className="font-semibold">Step {s.index}</span>
+                    <span className="font-semibold">步骤 {s.index}</span>
                     <span
                       className={
                         s.isViolationStep
@@ -168,7 +168,7 @@ export function ShrunkTracePlayer({
                           : "text-[var(--success)]"
                       }
                     >
-                      {s.isViolationStep ? "违例" : "OK"}
+                      {s.isViolationStep ? "触发异常" : "正常"}
                     </span>
                   </div>
                   <div className="text-xs text-[var(--muted-foreground)] truncate">
@@ -206,10 +206,10 @@ export function ShrunkTracePlayer({
           <div className="lg:col-span-7 p-4 sm:p-5 checkerboard">
             <div className="flex items-center justify-between mb-2.5 text-xs text-[var(--muted-foreground)]">
               <span className="font-medium text-[var(--foreground)]">
-                Step {currentStep.index} / {steps[steps.length - 1]?.index ?? 0} ·{" "}
+                步骤 {currentStep.index} / {steps[steps.length - 1]?.index ?? 0} ·{" "}
                 {currentStep.url}
               </span>
-              <span className="font-mono">bombadil trace --screenshots</span>
+              <span>每步界面快照</span>
             </div>
             <div className="rounded-xl border border-[var(--border)] bg-[var(--background)] overflow-hidden shadow-sm">
               {screenSrc ? (
@@ -229,8 +229,8 @@ export function ShrunkTracePlayer({
           {/* Right: State / LTL / Console Inspector */}
           <div className="lg:col-span-5 p-4 sm:p-5 space-y-4 min-w-0">
             <div className="space-y-1.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                触发动作 (Action)
+              <div className="text-xs font-semibold tracking-wider text-[var(--muted-foreground)]">
+                当时执行的操作
               </div>
               <div className="px-3 py-2 rounded-lg border border-[var(--border)] surface-subtle font-mono text-xs text-[var(--foreground)] break-all">
                 {currentStep.action}
@@ -238,8 +238,8 @@ export function ShrunkTracePlayer({
             </div>
 
             <div className="space-y-1.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                不变量校验状态 (LTL)
+              <div className="text-xs font-semibold tracking-wider text-[var(--muted-foreground)]">
+                规则检查结果
               </div>
               <div
                 className={`px-3 py-2 rounded-lg border text-xs font-medium ${
@@ -247,14 +247,14 @@ export function ShrunkTracePlayer({
                 }`}
               >
                 {currentStep.isViolationStep
-                  ? `✗ VIOLATED — ${bundle.bombadil.violatedProperty ?? "invariant"} 不成立`
-                  : `✓ PASSED — 不变量在此步骤成立`}
+                  ? `✗ 触发异常 — 规则「${bundle.bombadil.violatedProperty ?? "交互检查"}」未通过`
+                  : `✓ 本步状态正常`}
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                DOM 状态提取快照 (Extractor)
+              <div className="text-xs font-semibold tracking-wider text-[var(--muted-foreground)]">
+                当时页面状态数据
               </div>
               <pre className="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] font-mono text-xs overflow-x-auto leading-relaxed max-h-56">
                 {JSON.stringify(currentStep.extractedState, null, 2)}
@@ -263,8 +263,8 @@ export function ShrunkTracePlayer({
 
             {currentStep.consoleErrors.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[var(--error)]">
-                  Console Errors
+                <div className="text-xs font-semibold tracking-wider text-[var(--error)]">
+                  浏览器控制台报错
                 </div>
                 <div className="p-3 rounded-lg border tint-error font-mono text-xs space-y-1">
                   {currentStep.consoleErrors.map((err, i) => (
@@ -276,16 +276,16 @@ export function ShrunkTracePlayer({
 
             {(currentStep.isViolationStep || bundle.bombadil.aiRootCause) && (
               <div className="space-y-1.5">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[var(--error)]">
-                  AI 根因与修复建议
+                <div className="text-xs font-semibold tracking-wider text-[var(--error)]">
+                  AI 故障原因与修复建议
                 </div>
                 <div className="p-3 rounded-lg border tint-error text-xs leading-relaxed space-y-2">
                   <p>
                     {bundle.bombadil.aiRootCause ??
-                      "不变量在该步骤被打破，请检查前端异步竞态或状态同步逻辑。"}
+                      "在该步骤触发了交互异常，请检查页面状态更新或异步请求覆盖逻辑。"}
                   </p>
                   {bundle.bombadil.suggestedFix && (
-                    <p className="opacity-90">建议：{bundle.bombadil.suggestedFix}</p>
+                    <p className="opacity-90">修复建议：{bundle.bombadil.suggestedFix}</p>
                   )}
                   <button
                     type="button"
@@ -293,7 +293,7 @@ export function ShrunkTracePlayer({
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-current text-xs font-medium hover:opacity-80 cursor-pointer"
                   >
                     <Copy size={12} />
-                    <span>复制 {steps.length} 步复现与根因给 Coding Agent</span>
+                    <span>复制 {steps.length} 步复现步骤给 AI 助手</span>
                   </button>
                 </div>
               </div>

@@ -34,11 +34,13 @@ interface ProjectRunsPageProps {
 function verdictBadge(verdict: string): { text: string; className: string } {
   switch (verdict) {
     case "PASS":
-      return { text: "PASS", className: "tint-success" };
+      return { text: "全部通过", className: "tint-success" };
     case "REGRESSION_DETECTED":
-      return { text: "REGRESSION", className: "tint-error" };
+      return { text: "发现问题", className: "tint-error" };
     case "NEEDS_REVIEW":
-      return { text: "REVIEW", className: "tint-warning" };
+      return { text: "待复核", className: "tint-warning" };
+    case "ENV_ERROR":
+      return { text: "运行异常", className: "tint-error" };
     default:
       return { text: verdict, className: "tint-error" };
   }
@@ -260,7 +262,7 @@ export function ProjectRunsPage({
               <span>自定义本次验证参数</span>
             </div>
             <span className="text-xs text-[var(--muted-foreground)]">
-              启动后将自动跳转至实时 SSE 追踪视图
+              启动后自动打开实时画面直播，边跑边看
             </span>
           </div>
 
@@ -279,7 +281,7 @@ export function ProjectRunsPage({
                         : "border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]"
                     }`}
                   >
-                    {m === "full" ? "Full（完整探索 + 全路由防护）" : "Quick（12s 快速验证）"}
+                    {m === "full" ? "完整模式（深度交互探索 + 全页面对比）" : "快速模式（12 秒轻量验证）"}
                   </button>
                 ))}
               </div>
@@ -290,7 +292,7 @@ export function ProjectRunsPage({
                   onChange={(e) => setSkipBombadil(e.target.checked)}
                   className="accent-[var(--primary)]"
                 />
-                <span>仅跑视觉对比（跳过 Bombadil 探索，速度更快）</span>
+                <span>仅跑页面视觉对比（跳过自动交互探索，速度更快）</span>
               </label>
               <label className="flex items-center gap-2 text-xs cursor-pointer">
                 <input
@@ -317,12 +319,12 @@ export function ProjectRunsPage({
               </label>
               <label className="block space-y-1">
                 <span className="text-xs text-[var(--muted-foreground)]">
-                  可选场景 Query 参数（如 `?scenario=...`，留空不附带）
+                  演示场景切换参数（仅演练站点需要，真实项目留空即可）
                 </span>
                 <input
                   value={scenario}
                   onChange={(e) => setScenario(e.target.value)}
-                  placeholder="例如：baseline / race-bug / style-regression / valid-redesign"
+                  placeholder="例如：v1-baseline / v2-pr-candidate / v3-pr-fixed"
                   className="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-mono"
                 />
               </label>
@@ -442,7 +444,7 @@ export function ProjectRunsPage({
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[var(--card-border)] surface-subtle text-[var(--muted-foreground)]">
-                  <th className="py-2.5 px-4 font-medium">Run ID</th>
+                  <th className="py-2.5 px-4 font-medium">测试编号</th>
                   <th className="py-2.5 px-4 font-medium">结论</th>
                   <th className="py-2.5 px-4 font-medium">分支 / 来源</th>
                   <th className="py-2.5 px-4 font-medium">耗时</th>
@@ -465,9 +467,9 @@ export function ProjectRunsPage({
                       </td>
                       <td className="py-3 px-4">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-medium font-mono ${badge.className}`}
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-medium ${badge.className}`}
                         >
-                          {run.status === "running" ? "RUNNING" : badge.text}
+                          {run.status === "running" ? "运行中" : badge.text}
                         </span>
                       </td>
                       <td className="py-3 px-4 font-mono text-[var(--muted-foreground)]">

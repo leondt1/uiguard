@@ -210,7 +210,7 @@ export class VerificationPipeline {
           baseRef: config.baseRef,
           commitSha: "pending",
           changedFiles: [],
-          intentSummary: "Running verification...",
+          intentSummary: "正在运行测试...",
         },
         overallVerdict: "NEEDS_REVIEW",
         metrics: {
@@ -244,10 +244,10 @@ export class VerificationPipeline {
       // ────────────────────────────────────────────────────────────────────────
       const t1 = startStage(
         1,
-        "Change Impact & Route Partitioning",
+        "划定测试范围与页面分区",
         urlOnly
-          ? `Preparing black-box URL verification across ${config.routes.length} route(s)...`
-          : "Analyzing git diff and static dependency graph..."
+          ? `正在准备纯网址黑盒巡检（共 ${config.routes.length} 个页面）...`
+          : "正在分析代码改动与页面依赖关系..."
       );
       const plan: VerificationPlan = await analyzeChangeImpact(effectiveRepoRoot, config, {
         routes: config.routes,
@@ -265,9 +265,9 @@ export class VerificationPipeline {
 
       finishStage(
         1,
-        "Change Impact & Route Partitioning",
+        "划定测试范围与页面分区",
         t1,
-        `Files changed: ${plan.git.changedFiles.length}, globalImpact=${plan.globalImpact}, expected=${plan.expectedChangeRoutes.length}, guarded=${plan.regressionGuardRoutes.length} (${plan.dependencyModuleCount} modules scanned)`
+        `改动文件 ${plan.git.changedFiles.length} 个${plan.globalImpact ? "（含全局样式）" : ""}；预期改动 ${plan.expectedChangeRoutes.length} 页、防回归保护 ${plan.regressionGuardRoutes.length} 页（扫描 ${plan.dependencyModuleCount} 个模块）`
       );
 
       // ────────────────────────────────────────────────────────────────────────
@@ -287,10 +287,10 @@ export class VerificationPipeline {
       let specResult: SpecGenerationResult;
       const t2 = startStage(
         2,
-        "Bombadil Rule Generation & Repair",
+        "AI 生成交互检查规则",
         config.bombadil.enabled
-          ? `Generating & validating Bombadil invariants for ${bombadilTargetUrl}...`
-          : "Bombadil disabled; skipping rule generation."
+          ? `正在为 ${bombadilTargetUrl} 生成并校验交互测试规则...`
+          : "已关闭自动交互探索，跳过规则生成。"
       );
 
       if (config.bombadil.enabled) {
@@ -316,11 +316,11 @@ export class VerificationPipeline {
         });
         finishStage(
           2,
-          "Bombadil Rule Generation & Repair",
+          "AI 生成交互检查规则",
           t2,
           specResult.usedDefaultFallback
-            ? `Fallback to default Bombadil invariants (${specResult.fallbackReason ?? "fallback"})`
-            : `Spec validated (${path.basename(specResult.specPath)}), autoFixAttempts=${specResult.specAutoFixAttempts}`,
+            ? `已自动使用默认健康检查规则（${specResult.fallbackReason ?? "兜底模式"}）`
+            : `交互规则已通过语法检查与试跑（自动修正 ${specResult.specAutoFixAttempts} 次）`,
           specResult.tokens
         );
       } else {
@@ -332,7 +332,7 @@ export class VerificationPipeline {
           usedDefaultFallback: false,
           tokens: { input: 0, output: 0, cacheRead: 0, totalUsd: 0 },
         };
-        finishStage(2, "Bombadil Rule Generation & Repair", t2, "Skipped");
+        finishStage(2, "AI 生成交互检查规则", t2, "已跳过");
       }
 
       // ────────────────────────────────────────────────────────────────────────
@@ -340,8 +340,8 @@ export class VerificationPipeline {
       // ────────────────────────────────────────────────────────────────────────
       const t3 = startStage(
         3,
-        "Deterministic Parallel Execution",
-        `Running Bombadil exploration + Playwright/odiff visual comparison across ${routesToVerify.length} route(s)...`
+        "本地双轨并行测试（交互探索 + 视觉对比）",
+        `正在本地并行执行自动交互探索与 ${routesToVerify.length} 个页面的像素级视觉对比...`
       );
 
       const bombadilPromise: Promise<BombadilRunResult | { status: "skipped" }> =
@@ -463,13 +463,22 @@ export class VerificationPipeline {
         (v) => v.status === "UNCHANGED" || v.status === "BASELINE_INITIALIZED"
       ).length;
 
+      const bombadilStatusLabel =
+        bombadilRes.status === "passed"
+          ? "通过"
+          : bombadilRes.status === "violated"
+            ? "发现异常"
+            : bombadilRes.status === "skipped"
+              ? "已跳过"
+              : "运行异常";
+
       finishStage(
         3,
-        "Deterministic Parallel Execution",
+        "本地双轨并行测试（交互探索 + 视觉对比）",
         t3,
         visualError
-          ? `Visual runner error: ${visualError}`
-          : `Bombadil=${bombadilRes.status}; Visual: ${zeroDiffCount} zero-token pass, ${diffRoutesCount} route(s) with pixel diff`
+          ? `视觉截图运行异常：${visualError}`
+          : `交互探索：${bombadilStatusLabel}；视觉对比：${zeroDiffCount} 页无变化直接放行，${diffRoutesCount} 页检测到画面差异`
       );
 
       // ────────────────────────────────────────────────────────────────────────
@@ -477,10 +486,10 @@ export class VerificationPipeline {
       // ────────────────────────────────────────────────────────────────────────
       const t4 = startStage(
         4,
-        "Tiered Multimodal Triage",
+        "AI 按需看图分析",
         diffRoutesCount > 0 || bombadilRes.status === "violated"
-          ? `Running multimodal vision triage on ${diffRoutesCount} cropped diff(s)...`
-          : "All routes clean — zero multimodal tokens spent."
+          ? `正在请多模态 AI 分析 ${diffRoutesCount} 处画面差异${bombadilRes.status === "violated" ? "与交互异常根因" : ""}...`
+          : "所有页面完全一致，无需调用 AI，0 费用直接放行。"
       );
 
       const shrunkSteps =
@@ -528,9 +537,9 @@ export class VerificationPipeline {
 
       finishStage(
         4,
-        "Tiered Multimodal Triage",
+        "AI 按需看图分析",
         t4,
-        `Regressions=${unexpectedRegressions}, Expected=${expectedChanges}, NeedsReview=${needsReviewCount}, ZeroToken=${unchangedRoutes + baselineInitializedRoutes}`,
+        `意外回归 ${unexpectedRegressions} 处，预期改版 ${expectedChanges} 处，待复核 ${needsReviewCount} 处，画面无变化自动通过 ${unchangedRoutes + baselineInitializedRoutes} 页`,
         triage.tokens
       );
 
@@ -539,8 +548,8 @@ export class VerificationPipeline {
       // ────────────────────────────────────────────────────────────────────────
       const t5 = startStage(
         5,
-        "Persistence & ProofBundle Synthesis",
-        "Writing SQLite state and proof-bundle.json..."
+        "保存测试报告",
+        "正在将本次测试结果与截图写入本地数据库..."
       );
 
       const declaredInvariants = config.bombadil.enabled
@@ -583,11 +592,11 @@ export class VerificationPipeline {
       const stage5Ms = Date.now() - t5;
       stages.push({
         stage: 5,
-        name: "Persistence & ProofBundle Synthesis",
+        name: "保存测试报告",
         status: "completed",
         durationMs: stage5Ms,
         costUsd: 0,
-        summary: `Saved run ${runId} (${overallVerdict}) to SQLite & proof-bundle.json`,
+        summary: `已将测试记录 ${runId} 保存至本地数据库与报告文件`,
       });
 
       const totalDurationMs = Date.now() - tRunStart;
@@ -671,10 +680,10 @@ export class VerificationPipeline {
       emit({
         type: "stage_completed",
         stage: 5,
-        name: "Persistence & ProofBundle Synthesis",
+        name: "保存测试报告",
         durationMs: stage5Ms,
         costUsd: 0,
-        summary: `Saved run ${runId} (${overallVerdict})`,
+        summary: `已保存本次测试结果（${runId}）`,
       });
       emit({
         type: "run_completed",

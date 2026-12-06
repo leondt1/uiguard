@@ -16,7 +16,7 @@ export function LiveAgentTimeline({ bundle, liveLogs }: LiveAgentTimelineProps) 
         <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
           <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--card-border)] flex items-center justify-between">
             <span className="text-sm font-semibold">
-              5 阶段执行轨迹 (pi-agent-core + 零 Token 核)
+              测试执行全过程（5 个步骤）
             </span>
             <span className="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
               总计 {formatDurationMs(bundle.metrics.durationMs)} · $
@@ -49,7 +49,7 @@ export function LiveAgentTimeline({ bundle, liveLogs }: LiveAgentTimelineProps) 
                           }`}
                         >
                           {isZeroToken
-                            ? "0 Token"
+                            ? "无AI执行"
                             : `$${st.costUsd.toFixed(4)}`}
                         </span>
                       </div>
@@ -74,9 +74,9 @@ export function LiveAgentTimeline({ bundle, liveLogs }: LiveAgentTimelineProps) 
         {liveLogs.length > 0 && (
           <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
             <div className="px-4 py-2.5 border-b border-[var(--card-border)] flex items-center justify-between text-xs">
-              <span className="font-semibold">实时 SSE 事件流</span>
+              <span className="font-semibold">实时运行日志</span>
               <span className="font-mono text-[var(--muted-foreground)]">
-                {liveLogs.length} 条事件
+                {liveLogs.length} 条记录
               </span>
             </div>
             <div className="p-3 max-h-56 overflow-y-auto space-y-1.5 font-mono text-xs">
@@ -119,9 +119,9 @@ export function LiveAgentTimeline({ bundle, liveLogs }: LiveAgentTimelineProps) 
             }`}
           >
             {bundle.bombadil.usedDefaultFallback
-              ? "默认不变量兜底"
+              ? "使用默认健康规则"
               : bundle.bombadil.specTypecheckPassed
-                ? `tsc 通过 (纠错 ${bundle.bombadil.specAutoFixAttempts} 次)`
+                ? `语法检查通过（自检修正 ${bundle.bombadil.specAutoFixAttempts} 次）`
                 : "未检查"}
           </span>
         </div>

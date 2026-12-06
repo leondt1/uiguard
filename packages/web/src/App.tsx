@@ -205,7 +205,7 @@ export function App() {
                 },
               ]
             : []),
-          { label: `Run #${route.runId}` },
+          { label: `测试记录 #${route.runId}` },
         ];
     }
   };

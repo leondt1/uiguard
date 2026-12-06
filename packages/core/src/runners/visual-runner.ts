@@ -362,7 +362,7 @@ export async function runVisualVerification(
         opts.onLiveFrame?.({
           route,
           url,
-          action: `Playwright 已采集 ${route} 视觉截图`,
+          action: `已截取 ${route} 页面最新画面`,
           imageAsset: currentAsset,
         });
 

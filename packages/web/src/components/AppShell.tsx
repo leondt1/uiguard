@@ -83,8 +83,8 @@ export function AppShell({
           </div>
           <div className="leading-tight">
             <div className="text-sm font-semibold tracking-tight">UIGuard</div>
-            <div className="text-[11px] text-[var(--muted-foreground)] font-mono">
-              Local Workbench
+            <div className="text-[11px] text-[var(--muted-foreground)]">
+              本地测试工作台
             </div>
           </div>
         </button>
@@ -178,18 +178,18 @@ export function AppShell({
                   />
                   <span className="truncate flex-1 text-left">{proj.name}</span>
                   <span
-                    title={proj.mode === "url_only" ? "纯 URL 黑盒测试" : "绑定代码仓库"}
-                    className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] shrink-0 inline-flex items-center gap-1"
+                    title={proj.mode === "url_only" ? "纯网址黑盒测试" : "绑定代码仓库"}
+                    className="text-[10px] px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] shrink-0 inline-flex items-center gap-1"
                   >
                     {proj.mode === "url_only" ? (
                       <>
                         <Globe size={10} />
-                        <span>URL</span>
+                        <span>网址</span>
                       </>
                     ) : (
                       <>
                         <FolderGit2 size={10} />
-                        <span>Repo</span>
+                        <span>仓库</span>
                       </>
                     )}
                   </span>
@@ -273,7 +273,9 @@ export function AppShell({
         <button
           type="button"
           onClick={onCycleTheme}
-          title={`切换主题（当前：${theme}）`}
+          title={`切换主题（当前：${
+            theme === "dark" ? "深色" : theme === "light" ? "浅色" : "跟随系统"
+          }）`}
           className="inline-flex items-center justify-center w-7 h-7 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] surface-hover transition cursor-pointer shrink-0"
         >
           {theme === "dark" ? (

@@ -119,7 +119,7 @@ async function analyzeGitChanges(
       diffExcerpt: "",
       intentSummary:
         options.intentOverride ??
-        `Changed files: ${options.changedFilesOverride.join(", ")}`,
+        `本次改动涉及文件：${options.changedFilesOverride.join("、")}`,
     };
   }
 
@@ -141,7 +141,7 @@ async function analyzeGitChanges(
       diffExcerpt: "",
       intentSummary:
         options.intentOverride ??
-        "Workspace verification (non-git directory; checking all configured routes for regressions).",
+        "当前目录未关联 Git，将对所有已配置页面进行全量回归检查。",
     };
   }
 
@@ -222,10 +222,10 @@ async function analyzeGitChanges(
   const intentSummary =
     options.intentOverride ??
     (commitMessages.length > 0
-      ? `${commitMessages.join("; ")} (files: ${changedFiles.slice(0, 8).join(", ") || "none"})`
+      ? `${commitMessages.join("；")}（涉及文件：${changedFiles.slice(0, 8).join("、") || "无"}）`
       : changedFiles.length > 0
-        ? `Local changes affecting ${changedFiles.slice(0, 8).join(", ")}`
-        : `Clean working tree on branch ${branch}; verifying configured routes.`);
+        ? `检测到本地改动，涉及：${changedFiles.slice(0, 8).join("、")}`
+        : `当前分支（${branch}）暂无未提交改动，按已配置页面执行全量检查。`);
 
   return {
     isGitRepo: true,
